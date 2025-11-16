@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" dir="rtl" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Rajeh</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 25px;
+            /* Add this line */
+
+        }
+
+        .table th,
+        .table td {
+            vertical-align: middle;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 30px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 10px;
+        }
+
+        .close {
+            color: #aaa;
+            float: left;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #000;
+        }
+
+        .rtl-text {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .ltr-input {
+            direction: ltr;
+        }
+
+        #queryInput {
+            direction: rtl;
+            text-align: right;
+            /* unicode-bidi: bidi-override; */
+        }
+
+        .modal-body label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .modal-body input[type="text"],
+        .modal-body input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            direction: rtl;
+            text-align: right;
+            font-size: 24px;
+            height: 50px;
+        }
+
+        input[type="text"] {
+            padding: 16px;
+            font-size: 24px;
+            height: 50px;
+        }
+
+        textarea {
+            font-size: 30px;
+            padding: 16px;
+            height: 100px;
+        }
+
+
+        .modal-footer {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+
+
+        label {
+            color: #007bff;
+            /* Example: Bootstrap primary blue */
+            font-weight: bold;
+        }
+
+
+
+        textarea,
+        .modal-body textarea,
+        #addDescription,
+        #modalProductDescription {
+            font-size: 24px !important;
+            /* Force larger font */
+            padding: 16px;
+            height: 120px;
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mt-5 rtl-text">
+        <h1 class="text-center">רשימת מוצרים</h1>
+
+        <!-- <form id="searchForm" class="form-inline mb-3 justify-content-center" method="get" action="/products">
+            <input type="text" id="queryInput" name="query" class="form-control mr-2"
+                   placeholder="Quick Search" th:value="${query}">
+        </form> -->
+
+        <!-- <input type="text" id="queryInput" class="form-control mr-2" placeholder="Quick Search"> -->
+        <div class="form-inline mb-3 justify-content-center">
+            <input type="text" id="queryInput" class="form-control mr-2" placeholder="Quick Search">
+        </div>
+
+
+        <button type="button" onclick="openAddProductModal()"> + הוסף מוצר חדש</button>
+
+        <table class="table table-bordered table-hover bg-white">
+            <thead class="thead-dark">
+                <tr>
+                    <th scope="col">שם המוצר</th>
+                    <th scope="col">מספר מוצר</th>
+                    <th scope="col">כַּמוּת</th>
+                    <th scope="col">.</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="product : ${productPage.content}" class="product-item" th:data-id="${product.id}">
+                    <td th:text="${product.productName}">שם המוצר</td>
+                    <td th:text="${product.productNumber}">מספר מוצר</td>
+                    <!-- <td th:text="${product.quantity}">כַּמוּת</td> -->
+                    <td>q=<span th:text="${product.quantity}"></span></td>
+
+                    <td><button class="btn btn-info btn-sm view-details-btn">צפייה בפרטים</button></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- <div class="d-flex justify-content-center">
+            <div>
+                <span th:if="${productPage.hasPrevious()}">
+                    <a th:href="@{/products(page=${productPage.number - 1}, query=${query})}" class="btn btn-secondary btn-sm">Back</a>
+                </span>
+                <span th:if="${productPage.hasNext()}">
+                    <a th:href="@{/products(page=${productPage.number + 1}, query=${query})}" class="btn btn-secondary btn-sm">Next</a>
+                </span>
+            </div>
+        </div> -->
+    </div>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content rtl-text">
+            <span class="close">&times;</span>
+            <h3 class="modal-title">פרטי המוצר</h3>
+            <div class="modal-body">
+                <form id="editProductForm">
+                    <input type="hidden" id="modalProductId" name="id" />
+                    <div class="form-group">
+                        <label for="modalProductName">שם המוצר</label>
+                        <input type="text" class="form-control" id="modalProductName" name="productName">
+                    </div>
+                    <div class="form-group">
+                        <label for="modalProductNumber">מספר מוצר</label>
+                        <input type="text" class="form-control" id="modalProductNumber" name="productNumber">
+                    </div>
+                    <!-- <div class="form-group">
+                        <label for="modalProductBarcode">ברקוד</label>
+                        <input type="text" class="form-control" id="modalProductBarcode" name="barcode">
+                    </div> -->
+                    <div class="form-group">
+                        <label for="modalProductSupplier">סַפָּק</label>
+                        <input type="text" class="form-control" id="modalProductSupplier" name="supplier">
+                    </div>
+                    <div class="form-group">
+                        <label for="modalProductQuantity">כַּמוּת</label>
+                        <input type="number" class="form-control" id="modalProductQuantity" name="quantity">
+                    </div>
+                    <!-- <div class="form-group">
+                        <label for="modalProductCategory">קָטֵגוֹרִיָה</label>
+                        <input type="text" class="form-control" id="modalProductCategory" name="category">
+                    </div> -->
+                    <div class="form-group">
+                        <label for="modalProductPurchasePrice">מחיר קנייה</label>
+                        <input type="text" class="form-control" id="modalProductPurchasePrice" name="purchasePrice">
+                    </div>
+                    <div class="form-group">
+                        <label for="modalProductSalePrice">מחיר מכירה</label>
+                        <input type="text" class="form-control" id="modalProductSalePrice" name="salePrice">
+                    </div>
+                    <div class="form-group">
+                        <label for="modalProductDescription">תיאור</label>
+                        <textarea class="form-control" id="modalProductDescription" name="description"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"
+                    onclick="document.getElementById('productModal').style.display='none';">סגור</button>
+                <button type="button" class="btn btn-primary" id="saveProductBtn">שמור</button>
+                <button type="button" class="btn btn-danger" id="deleteProductBtn">מחק</button>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal">
+        <div class="modal-content  rtl-text">
+            <span class="close" onclick="closeAddModal()">&times;</span>
+            <h3 class="modal-title">כתוב פרטי מוצר</h3>
+            <div class="modal-body">
+
+                <form id="addProductForm">
+                    <label>שם המוצר</label>
+                    <input type="text" id="addName"><br>
+                    <label>מספר מוצר</label>
+                    <input type="text" id="addnum"><br>
+                    <!-- <label>ברקוד</label>
+                <input type="text" id="addbar"><br> -->
+                    <label>סַפָּק</label>
+                    <input type="text" id="addsup"><br>
+                    <label>כַּמוּת</label>
+                    <input type="text" id="addquan"><br>
+                    <!-- <label>קָטֵגוֹרִיָה</label>
+                <input type="text" id="addcat"><br> -->
+                    <label>מחיר קנייה</label>
+                    <input type="text" id="addporprice"><br>
+                    <label>מחיר מכירה</label>
+                    <input type="text" id="addsaleprice"><br>
+                    <div class="form-group">
+                        <label for="modalProductDescription">תיאור</label>
+                        <textarea class="form-control" id="addDescription" name="description"></textarea>
+                    </div>
+                    <button type="button" onclick="submitAddProductForm()">שמור</button>
+                    <button type="button" onclick="closeAddModal()">סגור</button>
+                </form>
+            </div>
+        </div>
+
+
+        <script th:inline="javascript">
+
+
+            document.addEventListener("DOMContentLoaded", function () {
+                const searchInput = document.getElementById('queryInput');
+                const searchForm = document.getElementById('searchForm');
+                const productModal = document.getElementById('productModal');
+                const modalCloseButton = productModal.querySelector('.close');
+                const saveProductBtn = document.getElementById('saveProductBtn');
+                const deleteProductBtn = document.getElementById('deleteProductBtn');
+
+                const editProductForm = document.getElementById('editProductForm');
+                const tbody = document.querySelector('tbody');  // To populate the search results table
+
+                // Search functionality
+                if (searchInput) {
+                    searchInput.addEventListener('input', function () {
+                        const query = searchInput.value;
+
+                        // Call the API to search products by query
+                        fetch(`/api/products?query=${encodeURIComponent(query)}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                // Clear the existing table
+                                tbody.innerHTML = '';
+
+                                // Add rows to the table based on the search results
+                                data.forEach(product => {
+                                    const row = document.createElement('tr');
+                                    row.classList.add('product-item');
+                                    row.setAttribute('data-id', product.id);
+                                    row.innerHTML = `
+                                    <td>${product.productName}</td>
+                                    <td>${product.productNumber}</td>
+                                    <td>q=${product.quantity}</td>
+
+                            <td><button class="btn btn-info btn-sm view-details-btn" data-id="${product.id}">צפייה בפרטים</button></td>`;
+                                    tbody.appendChild(row);
+                                });
+
+                                // Attach view details click event to each dynamically added button
+                                attachViewDetailsListeners();
+                            })
+                            .catch(error => {
+                                console.error('Search Error:', error);
+                            });
+                    });
+                }
+
+                // Function to attach event listeners to view details buttons
+                function attachViewDetailsListeners() {
+                    document.querySelectorAll(".view-details-btn").forEach(function (button) {
+                        button.addEventListener("click", function (event) {
+                            event.stopPropagation();
+                            var productRow = this.closest("tr");
+                            var productId = productRow.getAttribute("data-id");
+
+                            // Fetch product details from the server using the product ID
+                            fetch("/products/" + productId)
+                                .then(response => response.json())
+                                .then(data => {
+                                    // Populate the modal with the fetched data
+                                    document.getElementById("modalProductId").value = data.id;
+                                    document.getElementById("modalProductName").value = data.productName;
+                                    document.getElementById("modalProductNumber").value = data.productNumber;
+                                    // document.getElementById("modalProductBarcode").value = data.barcode;
+                                    document.getElementById("modalProductSupplier").value = data.supplier;
+                                    document.getElementById("modalProductQuantity").value = data.quantity;
+                                    // document.getElementById("modalProductCategory").value = data.category;
+                                    document.getElementById("modalProductPurchasePrice").value = data.purchasePrice;
+                                    document.getElementById("modalProductSalePrice").value = data.salePrice;
+                                    document.getElementById("modalProductDescription").value = data.description;
+
+                                    // Show the modal
+                                    productModal.style.display = "block";
+                                })
+                                .catch(error => {
+                                    console.error('Error fetching product details:', error);
+                                });
+                        });
+                    });
+                }
+
+                // Initialize event listeners for already existing buttons
+                attachViewDetailsListeners();
+
+                // Close the modal when the close button is clicked
+                modalCloseButton.onclick = function () {
+                    productModal.style.display = "none";
+                }
+
+                // Close the modal when clicking outside the modal
+                window.onclick = function (event) {
+                    if (event.target == productModal) {
+                        productModal.style.display = "none";
+                    }
+                }
+
+                // Handle the "Save" button click in the modal (for updating product)
+                saveProductBtn.addEventListener('click', function () {
+                    const formData = new FormData(editProductForm);
+                    const productData = {};
+
+                    // Convert the FormData into a regular object
+                    formData.forEach((value, key) => {
+                        productData[key] = value;
+                    });
+
+                    // Send a POST request to update the product details
+                    fetch("/products/update", { // Replace with your actual update endpoint
+                        method: "POST", // Or PUT, depending on your API
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(productData)
+                    })
+                        .then(response => {
+                            if (response.ok) {
+                                alert("Product details updated successfully");
+                                window.location.reload(); // Reload the page to show updated data
+                            } else {
+                                alert("Error updating product details.");
+                                console.error("Error updating product:", response);
+                            }
+                            productModal.style.display = "none";
+                        })
+                        .catch(error => {
+                            alert("Network error while updating the product.");
+                            console.error("Network error:", error);
+                            productModal.style.display = "none";
+                        });
+                });
+            });
+
+
+            deleteProductBtn.addEventListener('click', function () {
+                const productId = document.getElementById('modalProductId').value;
+
+                if (!productId) {
+                    alert("No product was selected for deletion.");
+                    return;
+                }
+
+                if (!confirm("Are you sure you want to delete this product?")) {
+                    return;
+                }
+
+                fetch(`/products/${productId}`, {
+                    method: 'DELETE'
+                })
+                    .then(response => {
+                        if (response.ok) {
+                            alert("The product was successfully deleted.");
+                            window.location.reload();
+                        } else {
+                            alert("Error deleting product.");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Network error while deleting:", error);
+                        alert("Network error.");
+                    });
+            });
+
+
+            function openAddProductModal() {
+                // Clear previous inputs
+                document.getElementById('addName').value = '';
+                document.getElementById('addnum').value = '';
+                // document.getElementById('addbar').value = '';
+                document.getElementById('addsup').value = '';
+                document.getElementById('addquan').value = '';
+                // document.getElementById('addcat').value = '';
+                document.getElementById('addporprice').value = '';
+                document.getElementById('addsaleprice').value = '';
+                document.getElementById('addDescription').value = '';
+
+                // Show the modal
+                document.getElementById('addProductModal').style.display = 'block';
+            }
+
+            function closeAddModal() {
+                // Hide the modal
+                document.getElementById('addProductModal').style.display = 'none';
+            }
+
+            function submitAddProductForm() {
+                const product = {
+                    productName: document.getElementById('addName').value,
+                    productNumber: document.getElementById('addnum').value,
+                    // barcode: document.getElementById('addbar').value,
+                    supplier: document.getElementById('addsup').value,
+                    quantity: parseInt(document.getElementById('addquan').value),
+                    // category: document.getElementById('addcat').value,
+                    purchasePrice: parseFloat(document.getElementById('addporprice').value),
+                    salePrice: parseFloat(document.getElementById('addsaleprice').value),
+                    description: document.getElementById('addDescription').value
+                };
+
+                fetch('/products/add', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(product)
+                })
+                    .then(response => {
+                        if (response.ok) {
+                            alert("Product ADD successfully");
+                            window.location.reload(); // Reload the page to show updated data
+                        } else {
+                            alert("Error ADD product details.");
+                            console.error("Error updating product:", response);
+                        }
+                        productModal.style.display = "none";
+                    })
+                    .catch(error => {
+                        alert("Network error while ADD the product.");
+                        console.error("Network error:", error);
+                        productModal.style.display = "none";
+                    });
+            }
+
+        </script>
+</body>
+
+</html>
