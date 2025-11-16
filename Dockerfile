@@ -8,12 +8,6 @@ WORKDIR /app
 # Copy project files
 COPY . .
 
-# Give Maven wrapper execution permission
-RUN chmod +x mvnw
-
-# Build the project (skip tests for faster deploy)
-RUN ./mvnw clean package -DskipTests
-
 # Expose port (optional, default Spring Boot runs on 8080)
 EXPOSE 8090
 
