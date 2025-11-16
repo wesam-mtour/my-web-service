@@ -1,5 +1,6 @@
 # Use official Java 17 image
-FROM openjdk:17-jdk-alpine
+FROM FROM openjdk:17-oracle
+
 
 # Set working directory
 WORKDIR /app
