@@ -9,21 +9,20 @@ import com.parts.management.model.Product;
 
 public interface ProductService {
 
+        // void save(String productName, String productNumber, String barcode,
+        // String category, String supplier, double purchasePrice, double salePrice,
+        // int quantity, String description);
+
+        // void update(String itemName, String productName, String productNumber, String
+        // barcode,
+        // String category, String supplier, double purchasePrice, double salePrice,
+        // int quantity, String description);
+
+        // void delete(String item) throws Exception;
+
+        // Page<Product> search(String item, Pageable pageable) throws Exception;
+
         Page<Product> getAll(Pageable pageable) throws Exception;
-
-        List<Product> getAll() throws Exception;
-
-        void save(String productName, String productNumber, String barcode,
-                        String category, String supplier, double purchasePrice, double salePrice,
-                        int quantity, String description);
-
-        void update(String itemName, String productName, String productNumber, String barcode,
-                        String category, String supplier, double purchasePrice, double salePrice,
-                        int quantity, String description);
-
-        void delete(String item) throws Exception;
-
-        Page<Product> search(String item, Pageable pageable) throws Exception;
 
         Product getProductById(int id);
 

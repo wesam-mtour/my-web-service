@@ -52,6 +52,12 @@ public class ProductController {
         return "product-list"; // The name of your template
     }
 
+    // @GetMapping("/products")
+    // public String viewProducts(Model model) throws Exception {
+    // // Page loads once. Search is handled via AJAX.
+    // return "product-list";
+    // }
+
     // New method to get product details by ID needed
     @GetMapping("/products/{id}")
     @ResponseBody // This will return the response as JSON

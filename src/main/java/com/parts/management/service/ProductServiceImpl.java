@@ -19,87 +19,83 @@ public class ProductServiceImpl implements ProductService {
     @Autowired
     private ProductRepository productRepository;
 
-    public Page<Product> getAll(Pageable pageable) {
-        return productRepository.findAll(pageable);
-    }
-
     // public Page<Product> getAll(Pageable pageable) {
     // return productRepository.findAll(pageable);
     // }
 
-    public Page<Product> search(String search, Pageable pageable) {
-        return productRepository.searchProducts(search, pageable);
-    }
+    // public Page<Product> search(String search, Pageable pageable) {
+    // return productRepository.searchProducts(search, pageable);
+    // }
 
-    public void save(String productName, String productNumber, String barcode,
-            String category, String supplier,
-            double purchasePrice, double salePrice, int quantity, String description) {
+    // public void save(String productName, String productNumber, String barcode,
+    // String category, String supplier,
+    // double purchasePrice, double salePrice, int quantity, String description) {
 
-        if (!productRepository.findExactName(productName).isEmpty()) {
-            throw new ConflictException("اسم الصنف المراد اضافته موجود  مسبقا");
-        }
-        if (!productRepository.findExactNumber(productNumber).isEmpty()) {
-            throw new ConflictException("رقم الصنف المراد اضافته موجود  مسبقا");
-        }
+    // if (!productRepository.findExactName(productName).isEmpty()) {
+    // throw new ConflictException("اسم الصنف المراد اضافته موجود مسبقا");
+    // }
+    // if (!productRepository.findExactNumber(productNumber).isEmpty()) {
+    // throw new ConflictException("رقم الصنف المراد اضافته موجود مسبقا");
+    // }
 
-        Product product = new Product();
-        product.setProductName(productName);
-        product.setProductNumber(productNumber);
-        product.setBarcode(barcode);
-        product.setCategory(category);
-        product.setSupplier(supplier);
-        product.setPurchasePrice(purchasePrice);
-        product.setSalePrice(salePrice);
-        product.setQuantity(quantity);
-        product.setDescription(description);
-        productRepository.save(product);
-    }
+    // Product product = new Product();
+    // product.setProductName(productName);
+    // product.setProductNumber(productNumber);
+    // product.setBarcode(barcode);
+    // product.setCategory(category);
+    // product.setSupplier(supplier);
+    // product.setPurchasePrice(purchasePrice);
+    // product.setSalePrice(salePrice);
+    // product.setQuantity(quantity);
+    // product.setDescription(description);
+    // productRepository.save(product);
+    // }
 
-    public void update(String itemName, String productName, String productNumber, String barcode, String category,
-            String supplier, double purchasePrice, double salePrice, int quantity, String description) {
+    // public void update(String itemName, String productName, String productNumber,
+    // String barcode, String category,
+    // String supplier, double purchasePrice, double salePrice, int quantity, String
+    // description) {
 
-        List<Product> p = productRepository.findExactName(itemName);
+    // List<Product> p = productRepository.findExactName(itemName);
 
-        if (p.isEmpty()) {
-            throw new ConflictException("اسم الصنف المراد تعديله غير موجود مسبقا");
-        }
-        Product item = p.get(0);
-        p = productRepository.findExactName(productName);
-        if (!p.isEmpty() && !item.getProductName().equals(productName)) {
-            throw new ConflictException(" اسم الصنف الجديد موجود  لصنف اخر");
-        }
-        p.clear();
-        p = productRepository.findExactNumber(productNumber);
-        if (!p.isEmpty() && !item.getProductNumber().equals(productNumber)) {
-            throw new ConflictException("رقم الصنف الجديد موجود لصنف اخر");
-        }
+    // if (p.isEmpty()) {
+    // throw new ConflictException("اسم الصنف المراد تعديله غير موجود مسبقا");
+    // }
+    // Product item = p.get(0);
+    // p = productRepository.findExactName(productName);
+    // if (!p.isEmpty() && !item.getProductName().equals(productName)) {
+    // throw new ConflictException(" اسم الصنف الجديد موجود لصنف اخر");
+    // }
+    // p.clear();
+    // p = productRepository.findExactNumber(productNumber);
+    // if (!p.isEmpty() && !item.getProductNumber().equals(productNumber)) {
+    // throw new ConflictException("رقم الصنف الجديد موجود لصنف اخر");
+    // }
 
-        item.setProductName(productName);
-        item.setProductNumber(productNumber);
-        item.setBarcode(barcode);
-        item.setCategory(category);
-        item.setSupplier(supplier);
-        item.setPurchasePrice(purchasePrice);
-        item.setSalePrice(salePrice);
-        item.setQuantity(quantity);
-        item.setDescription(description);
-        productRepository.save(item);
-    }
+    // item.setProductName(productName);
+    // item.setProductNumber(productNumber);
+    // item.setBarcode(barcode);
+    // item.setCategory(category);
+    // item.setSupplier(supplier);
+    // item.setPurchasePrice(purchasePrice);
+    // item.setSalePrice(salePrice);
+    // item.setQuantity(quantity);
+    // item.setDescription(description);
+    // productRepository.save(item);
+    // }
 
-    @Transactional
-    public void delete(String item) throws Exception {
+    // @Transactional
+    // public void delete(String item) throws Exception {
 
-        List<Product> products = productRepository.findExactName(item);
-        if (products.isEmpty()) {
-            throw new ConflictException("الصنف المراد حذفه غير موجود مسبقا");
-        }
-        productRepository.delete(products.get(0));
-    }
+    // List<Product> products = productRepository.findExactName(item);
+    // if (products.isEmpty()) {
+    // throw new ConflictException("الصنف المراد حذفه غير موجود مسبقا");
+    // }
+    // productRepository.delete(products.get(0));
+    // }
 
-    @Override
-    public List<Product> getAll() throws Exception {
-        // TODO Auto-generated method stub
-        return productRepository.findAll();
+    public Page<Product> getAll(Pageable pageable) {
+        return productRepository.findAll(pageable);
     }
 
     @Override
@@ -141,10 +137,17 @@ public class ProductServiceImpl implements ProductService {
         return productRepository.existsByProductName(productName);
     }
 
+    // @Override
+    // public List<Product> search1(String query) {
+    // // TODO Auto-generated method stub
+    // return
+    // productRepository.findByProductNameContainingIgnoreCaseOrProductNumberContainingIgnoreCase(query,
+    // query);
+    // }
+
     @Override
     public List<Product> search1(String query) {
-        // TODO Auto-generated method stub
-        return productRepository.findByProductNameContainingIgnoreCaseOrProductNumberContainingIgnoreCase(query, query);
+        return productRepository.fastSearch(query.trim());
     }
 
     public void deleteProduct(int id) {

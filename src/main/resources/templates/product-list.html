@@ -7,6 +7,20 @@
     <title>Al-Rajeh</title>
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 
+
+
+
+
+     <script>
+        let timer;
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                document.getElementById('searchForm').submit();
+            }, 300);
+        });
+    </script>
     <style>
         body {
             background-color: #f5f5f5;
