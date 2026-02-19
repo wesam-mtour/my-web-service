@@ -10,8 +10,8 @@ import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 @Configuration
 public class UserConfig {
 
-    private String adminUser = "admin";
-    private String adminPass = "123123";
+    private String adminUser = "wn";
+    private String adminPass = "wn123456";
 
     @Bean
     public InMemoryUserDetailsManager userDetailsService() {

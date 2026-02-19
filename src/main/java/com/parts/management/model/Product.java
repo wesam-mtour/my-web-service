@@ -21,10 +21,10 @@ public class Product {
     private String category = "";
 
     @NotNull
-    private double purchasePrice = 0;
+    private int purchasePrice = 0;
 
     @NotNull
-    private double salePrice = 0;
+    private int salePrice = 0;
 
     @NotNull
     private int quantity = 0;
@@ -69,16 +69,16 @@ public class Product {
         return purchasePrice;
     }
 
-    public void setPurchasePrice(double purchasePrice) {
+    public void setPurchasePrice(int purchasePrice) {
         this.purchasePrice = purchasePrice;
     }
 
     // Getter and Setter for salePrice
-    public double getSalePrice() {
+    public int getSalePrice() {
         return salePrice;
     }
 
-    public void setSalePrice(double salePrice) {
+    public void setSalePrice(int salePrice) {
         this.salePrice = salePrice;
     }
 
