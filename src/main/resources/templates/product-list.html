@@ -11,7 +11,7 @@
 
 
 
-     <script>
+    <script>
         let timer;
         const searchInput = document.getElementById('searchInput');
         searchInput.addEventListener('input', function () {
@@ -157,15 +157,23 @@
 <body>
 
 
-    
-<button id="exportBtn" style="padding:8px 14px; background:#2c7be5; color:#fff; border:none; border-radius:4px; cursor:pointer;">
-    ⬇ Export Products CSV
-</button>
+
+    <button id="exportBtn"
+        style="padding:8px 14px; background:#2c7be5; color:#fff; border:none; border-radius:4px; cursor:pointer;">
+        ⬇ Export Products CSV
+    </button>
     <script>
-document.getElementById('exportBtn').addEventListener('click', function() {
-    window.location.href = '/exportproduct';
-});
-</script>
+        document.getElementById('exportBtn').addEventListener('click', function () {
+            window.location.href = '/exportproduct';
+        });
+    </script>
+
+
+
+    <button style="padding:8px 14px; background:#2c7be5; color:#fff; border:none; border-radius:4px; cursor:pointer;" 
+    onclick="window.location.href='/goods'">
+       לקוחות
+    </button>
 
 
 
@@ -195,6 +203,7 @@ document.getElementById('exportBtn').addEventListener('click', function() {
                     <th scope="col">מספר מוצר</th>
                     <th scope="col">כַּמוּת</th>
                     <th scope="col">.</th>
+
                 </tr>
             </thead>
             <tbody>
@@ -204,7 +213,10 @@ document.getElementById('exportBtn').addEventListener('click', function() {
                     <!-- <td th:text="${product.quantity}">כַּמוּת</td> -->
                     <td>q=<span th:text="${product.quantity}"></span></td>
 
-                    <td><button class="btn btn-info btn-sm view-details-btn">צפייה בפרטים</button></td>
+                    <td style="display:flex; gap:5px;">
+                        <button class="btn btn-info btn-sm view-details-btn">צפייה בפרטים</button>
+                        <button class="btn btn-success btn-sm add-btn">הוסף ללקוח</button>
+                    </td>
                 </tr>
             </tbody>
         </table>
@@ -310,142 +322,53 @@ document.getElementById('exportBtn').addEventListener('click', function() {
                 </form>
             </div>
         </div>
+    </div>
 
 
-        <script th:inline="javascript">
 
+    <!-- this is modal  for customer add goods הוסף ללקוח -->
+    <div id="quickAddModal" class="modal">
+        <div class="modal-content rtl-text">
+            <span class="close" onclick="closeQuickAdd()">&times;</span>
+            <h3>add product to customer</h3>
 
-            document.addEventListener("DOMContentLoaded", function () {
-                const searchInput = document.getElementById('queryInput');
-                const searchForm = document.getElementById('searchForm');
-                const productModal = document.getElementById('productModal');
-                const modalCloseButton = productModal.querySelector('.close');
-                const saveProductBtn = document.getElementById('saveProductBtn');
-                const deleteProductBtn = document.getElementById('deleteProductBtn');
+            <label>اسم الزبون</label>
+            <input type="text" id="quickcustomer">
 
-                const editProductForm = document.getElementById('editProductForm');
-                const tbody = document.querySelector('tbody');  // To populate the search results table
+            <label>اسم الصنف</label>
+            <input type="text" id="quickName">
 
-                // Search functionality
-                if (searchInput) {
-                    searchInput.addEventListener('input', function () {
-                        const query = searchInput.value;
+            <label>رقم الصنف</label>
+            <input type="text" id="quickNumber">
 
-                        // Call the API to search products by query
-                        fetch(`/api/products?query=${encodeURIComponent(query)}`)
-                            .then(response => response.json())
-                            .then(data => {
-                                // Clear the existing table
-                                tbody.innerHTML = '';
+            <label>المستلم</label>
+            <input type="text" id="quickreciver">
 
-                                // Add rows to the table based on the search results
-                                data.forEach(product => {
-                                    const row = document.createElement('tr');
-                                    row.classList.add('product-item');
-                                    row.setAttribute('data-id', product.id);
-                                    row.innerHTML = `
-                                    <td>${product.productName}</td>
-                                    <td>${product.productNumber}</td>
-                                    <td>q=${product.quantity}</td>
+            <label>الكمية (في حال خصم او دفعة الكمية = 1)</label>
+            <input type="text" id="quickquan">
 
-                            <td><button class="btn btn-info btn-sm view-details-btn" data-id="${product.id}">צפייה בפרטים</button></td>`;
-                                    tbody.appendChild(row);
-                                });
+            <label>السعر</label>
+            <input type="text" id="quicksale">
 
-                                // Attach view details click event to each dynamically added button
-                                attachViewDetailsListeners();
-                            })
-                            .catch(error => {
-                                console.error('Search Error:', error);
-                            });
-                    });
-                }
+            <!-- <label>التاريخ</label>
+            <input type="text" id="quickdate"> -->
 
-                // Function to attach event listeners to view details buttons
-                function attachViewDetailsListeners() {
-                    document.querySelectorAll(".view-details-btn").forEach(function (button) {
-                        button.addEventListener("click", function (event) {
-                            event.stopPropagation();
-                            var productRow = this.closest("tr");
-                            var productId = productRow.getAttribute("data-id");
+            <label>ملاحظات</label>
+            <textarea id="quickNote"></textarea>
 
-                            // Fetch product details from the server using the product ID
-                            fetch("/products/" + productId)
-                                .then(response => response.json())
-                                .then(data => {
-                                    // Populate the modal with the fetched data
-                                    document.getElementById("modalProductId").value = data.id;
-                                    document.getElementById("modalProductName").value = data.productName;
-                                    document.getElementById("modalProductNumber").value = data.productNumber;
-                                    // document.getElementById("modalProductBarcode").value = data.barcode;
-                                    document.getElementById("modalProductSupplier").value = data.supplier;
-                                    document.getElementById("modalProductQuantity").value = data.quantity;
-                                    // document.getElementById("modalProductCategory").value = data.category;
-                                    document.getElementById("modalProductPurchasePrice").value = data.purchasePrice;
-                                    document.getElementById("modalProductSalePrice").value = data.salePrice;
-                                    document.getElementById("modalProductDescription").value = data.description;
+            <br><br>
+            <button onclick="saveQuickProduct()">حفظ</button>
+        </div>
+    </div>
 
-                                    // Show the modal
-                                    productModal.style.display = "block";
-                                })
-                                .catch(error => {
-                                    console.error('Error fetching product details:', error);
-                                });
-                        });
-                    });
-                }
-
-                // Initialize event listeners for already existing buttons
-                attachViewDetailsListeners();
-
-                // Close the modal when the close button is clicked
-                modalCloseButton.onclick = function () {
-                    productModal.style.display = "none";
-                }
-
-                // Close the modal when clicking outside the modal
-                window.onclick = function (event) {
-                    if (event.target == productModal) {
-                        productModal.style.display = "none";
-                    }
-                }
-
-                // Handle the "Save" button click in the modal (for updating product)
-                saveProductBtn.addEventListener('click', function () {
-                    const formData = new FormData(editProductForm);
-                    const productData = {};
-
-                    // Convert the FormData into a regular object
-                    formData.forEach((value, key) => {
-                        productData[key] = value;
-                    });
-
-                    // Send a POST request to update the product details
-                    fetch("/products/update", { // Replace with your actual update endpoint
-                        method: "POST", // Or PUT, depending on your API
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        body: JSON.stringify(productData)
-                    })
-                        .then(response => {
-                            if (response.ok) {
-                                alert("Product details updated successfully");
-                                window.location.reload(); // Reload the page to show updated data
-                            } else {
-                                alert("Error updating product details.");
-                                console.error("Error updating product:", response);
-                            }
-                            productModal.style.display = "none";
-                        })
-                        .catch(error => {
-                            alert("Network error while updating the product.");
-                            console.error("Network error:", error);
-                            productModal.style.display = "none";
-                        });
-                });
-            });
-
+    <script th:inline="javascript">
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById('queryInput');
+            const searchForm = document.getElementById('searchForm');
+            const productModal = document.getElementById('productModal');
+            const modalCloseButton = productModal.querySelector('.close');
+            const saveProductBtn = document.getElementById('saveProductBtn');
+            const deleteProductBtn = document.getElementById('deleteProductBtn');
 
             deleteProductBtn.addEventListener('click', function () {
                 const productId = document.getElementById('modalProductId').value;
@@ -477,65 +400,265 @@ document.getElementById('exportBtn').addEventListener('click', function() {
             });
 
 
-            function openAddProductModal() {
-                // Clear previous inputs
-                document.getElementById('addName').value = '';
-                document.getElementById('addnum').value = '';
-                // document.getElementById('addbar').value = '';
-                document.getElementById('addsup').value = '';
-                document.getElementById('addquan').value = '';
-                // document.getElementById('addcat').value = '';
-                document.getElementById('addporprice').value = '';
-                document.getElementById('addsaleprice').value = '';
-                document.getElementById('addDescription').value = '';
+            const editProductForm = document.getElementById('editProductForm');
+            const tbody = document.querySelector('tbody');  // To populate the search results table
 
-                // Show the modal
-                document.getElementById('addProductModal').style.display = 'block';
+
+            tbody.addEventListener("click", function (e) {
+
+                // زر הוסף ללקוח
+                if (e.target.classList.contains("add-btn")) {
+                    let row = e.target.closest("tr");
+
+                    let name = row.children[0].innerText;
+                    let number = row.children[1].innerText;
+                    document.getElementById("quickcustomer").value = "";
+                    document.getElementById("quickName").value = name;
+                    document.getElementById("quickNumber").value = number;
+                    document.getElementById("quickreciver").value = "";
+                    document.getElementById("quickquan").value = "";
+                    document.getElementById("quicksale").value = "";
+                    // document.getElementById("quickdate").value = "";
+                    document.getElementById("quickNote").value = "";
+                    document.getElementById("quickAddModal").style.display = "block";
+
+                }
+
+            });
+
+            // Search functionality
+            if (searchInput) {
+                searchInput.addEventListener('input', function () {
+                    const query = searchInput.value;
+
+                    // Call the API to search products by query
+                    fetch(`/api/products?query=${encodeURIComponent(query)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            // Clear the existing table
+                            tbody.innerHTML = '';
+
+                            // Add rows to the table based on the search results
+                            data.forEach(product => {
+                                const row = document.createElement('tr');
+                                row.classList.add('product-item');
+                                row.setAttribute('data-id', product.id);
+                                row.innerHTML = `
+                                    <td>${product.productName}</td>
+                                    <td>${product.productNumber}</td>
+                                    <td>q=${product.quantity}</td>
+
+<td style="display:flex; gap:5px;">
+<button class="btn btn-info btn-sm view-details-btn" data-id="${product.id}">צפייה בפרטים</button>
+<button class="btn btn-success btn-sm add-btn" data-id="${product.id}">הוסף ללקוח</button>
+</td>`
+                                tbody.appendChild(row);
+                            });
+
+                            // Attach view details click event to each dynamically added button
+                            attachViewDetailsListeners();
+                            // attachAddButtons();
+                        })
+                        .catch(error => {
+                            console.error('Search Error:', error);
+                        });
+                });
             }
 
-            function closeAddModal() {
-                // Hide the modal
-                document.getElementById('addProductModal').style.display = 'none';
+            // Function to attach event listeners to view details buttons
+            function attachViewDetailsListeners() {
+                document.querySelectorAll(".view-details-btn").forEach(function (button) {
+                    button.addEventListener("click", function (event) {
+                        event.stopPropagation();
+                        var productRow = this.closest("tr");
+                        var productId = productRow.getAttribute("data-id");
+
+                        // Fetch product details from the server using the product ID
+                        fetch("/products/" + productId)
+                            .then(response => response.json())
+                            .then(data => {
+                                // Populate the modal with the fetched data
+                                document.getElementById("modalProductId").value = data.id;
+                                document.getElementById("modalProductName").value = data.productName;
+                                document.getElementById("modalProductNumber").value = data.productNumber;
+                                // document.getElementById("modalProductBarcode").value = data.barcode;
+                                document.getElementById("modalProductSupplier").value = data.supplier;
+                                document.getElementById("modalProductQuantity").value = data.quantity;
+                                // document.getElementById("modalProductCategory").value = data.category;
+                                document.getElementById("modalProductPurchasePrice").value = data.purchasePrice;
+                                document.getElementById("modalProductSalePrice").value = data.salePrice;
+                                document.getElementById("modalProductDescription").value = data.description;
+
+                                // Show the modal
+                                productModal.style.display = "block";
+                            })
+                            .catch(error => {
+                                console.error('Error fetching product details:', error);
+                            });
+                    });
+                });
             }
 
-            function submitAddProductForm() {
-                const product = {
-                    productName: document.getElementById('addName').value,
-                    productNumber: document.getElementById('addnum').value,
-                    // barcode: document.getElementById('addbar').value,
-                    supplier: document.getElementById('addsup').value,
-                    quantity: parseInt(document.getElementById('addquan').value),
-                    // category: document.getElementById('addcat').value,
-                    purchasePrice: parseFloat(document.getElementById('addporprice').value),
-                    salePrice: parseFloat(document.getElementById('addsaleprice').value),
-                    description: document.getElementById('addDescription').value
-                };
+            // Initialize event listeners for already existing buttons
+            attachViewDetailsListeners();
 
-                fetch('/products/add', {
-                    method: 'POST',
+            // attachAddButtons();
+            // Close the modal when the close button is clicked
+            modalCloseButton.onclick = function () {
+                productModal.style.display = "none";
+            }
+
+            // Close the modal when clicking outside the modal
+            // window.onclick = function (event) {
+            //     if (event.target == productModal) {
+            //         productModal.style.display = "none";
+            //     }
+            // }
+
+            // Handle the "Save" button click in the modal (for updating product)
+            saveProductBtn.addEventListener('click', function () {
+                const formData = new FormData(editProductForm);
+                const productData = {};
+
+                // Convert the FormData into a regular object
+                formData.forEach((value, key) => {
+                    productData[key] = value;
+                });
+
+                // Send a POST request to update the product details
+                fetch("/products/update", { // Replace with your actual update endpoint
+                    method: "POST", // Or PUT, depending on your API
                     headers: {
-                        'Content-Type': 'application/json'
+                        "Content-Type": "application/json"
                     },
-                    body: JSON.stringify(product)
+                    body: JSON.stringify(productData)
                 })
                     .then(response => {
                         if (response.ok) {
-                            alert("Product ADD successfully");
+                            alert("Product details updated successfully");
                             window.location.reload(); // Reload the page to show updated data
                         } else {
-                            alert("Error ADD product details.");
+                            alert("Error updating product details.");
                             console.error("Error updating product:", response);
                         }
                         productModal.style.display = "none";
                     })
                     .catch(error => {
-                        alert("Network error while ADD the product.");
+                        alert("Network error while updating the product.");
                         console.error("Network error:", error);
                         productModal.style.display = "none";
                     });
-            }
+            });
+        });
 
-        </script>
+
+
+        function openAddProductModal() {
+            // Clear previous inputs
+            document.getElementById('addName').value = '';
+            document.getElementById('addnum').value = '';
+            // document.getElementById('addbar').value = '';
+            document.getElementById('addsup').value = '';
+            document.getElementById('addquan').value = '';
+            // document.getElementById('addcat').value = '';
+            document.getElementById('addporprice').value = '';
+            document.getElementById('addsaleprice').value = '';
+            document.getElementById('addDescription').value = '';
+
+            // Show the modal
+            document.getElementById('addProductModal').style.display = 'block';
+        }
+
+        function closeAddModal() {
+            // Hide the modal
+            document.getElementById('addProductModal').style.display = 'none';
+        }
+
+        function submitAddProductForm() {
+            const product = {
+                productName: document.getElementById('addName').value,
+                productNumber: document.getElementById('addnum').value,
+                // barcode: document.getElementById('addbar').value,
+                supplier: document.getElementById('addsup').value,
+                quantity: parseInt(document.getElementById('addquan').value),
+                // category: document.getElementById('addcat').value,
+                purchasePrice: parseFloat(document.getElementById('addporprice').value),
+                salePrice: parseFloat(document.getElementById('addsaleprice').value),
+                description: document.getElementById('addDescription').value
+            };
+
+            fetch('/products/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(product)
+            })
+                .then(response => {
+                    if (response.ok) {
+                        alert("Product ADD successfully");
+                        window.location.reload(); // Reload the page to show updated data
+                    } else {
+                        alert("Error ADD product details.");
+                        console.error("Error updating product:", response);
+                    }
+                    productModal.style.display = "none";
+                })
+                .catch(error => {
+                    alert("Network error while ADD the product.");
+                    console.error("Network error:", error);
+                    productModal.style.display = "none";
+                });
+        }
+
+
+
+
+
+
+
+
+
+        function closeQuickAdd() {
+            document.getElementById("quickAddModal").style.display = "none";
+        }
+
+        // הוסף ללקוח   function to add goods to customer
+        function saveQuickProduct() {
+
+            const quantity = parseInt(document.getElementById("quickquan").value);
+            const salePrice = parseFloat(document.getElementById("quicksale").value);
+
+            const data = {
+                customerId: document.getElementById("quickcustomer").value,
+                productName: document.getElementById("quickName").value,
+                productNumber: document.getElementById("quickNumber").value,
+                receiverName: document.getElementById("quickreciver").value,
+                quantity: quantity,
+                salePrice: salePrice,
+                total: quantity * salePrice,
+                note: document.getElementById("quickNote").value,
+                // date: document.getElementById("quickdate").value
+            };
+
+            fetch("/customergoods/add", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            })
+                .then(r => {
+                    if (r.ok) {
+                        alert("تم الحفظ ✅");
+                        closeQuickAdd();
+                    } else {
+                        alert("خطأ بالحفظ ❌");
+                    }
+                });
+        }
+
+    </script>
 </body>
 
 </html>

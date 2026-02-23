@@ -1,6 +1,7 @@
 package com.parts.management.controller;
 
 import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
@@ -27,10 +28,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.parts.management.service.CustomerGoodsService;
 import com.parts.management.service.ProductService;
 
 import jakarta.servlet.http.HttpServletResponse;
 
+import com.parts.management.model.CustomerGoods;
 import com.parts.management.model.Product;
 import org.springframework.ui.Model;
 
@@ -41,6 +44,8 @@ public class ProductController {
     private ProductService productService;
     @Autowired
     private JdbcTemplate jdbcTemplate;
+    @Autowired
+    private CustomerGoodsService customerGoodsService;
 
     // this is for search box needed
     @GetMapping("/api/products")
@@ -101,56 +106,150 @@ public class ProductController {
         }
     }
 
+    // @GetMapping("/exportproduct")
+    // public void exportProduct(HttpServletResponse response) throws IOException,
+    // InterruptedException {
+    // // مسار psql حسب تنصيبك
+    // String psqlPath = "C:/Program Files/PostgreSQL/16/bin/psql.exe";
+
+    // String host = "localhost";
+    // String port = "5432";
+    // String db = "ladb";
+    // String user = "postgres";
+    // String password = "postgres";
+
+    // // مسار CSV الوجهة
+    // String csvFile = "C:/Users/WesamM/Desktop/producttt_export.csv";
+    // // String csvFile = "C:/Users/wesam/Documents/product_export_from_java.csv";
+
+    // // أمر \copy كما في pgAdmin
+    // String copyCommand = "\\copy product TO '" + csvFile + "' WITH (FORMAT csv,
+    // HEADER false, ENCODING 'UTF8');";
+
+    // List<String> command = Arrays.asList(
+    // psqlPath,
+    // "-h", host,
+    // "-p", port,
+    // "-U", user,
+    // "-d", db,
+    // "-c", copyCommand);
+
+    // ProcessBuilder pb = new ProcessBuilder(command);
+
+    // // تمرير كلمة السر
+    // Map<String, String> env = pb.environment();
+    // env.put("PGPASSWORD", password);
+
+    // pb.redirectErrorStream(true);
+    // Process process = pb.start();
+
+    // // قراءة مخرجات العملية
+    // // int lineCount = 0;
+
+    // // // قراءة مخرجات العملية وعد السطور
+    // // try (BufferedReader reader = new BufferedReader(new
+    // InputStreamReader(process.getInputStream()))) {
+    // // while (reader.readLine() != null) {
+    // // lineCount++;
+    // // }
+    // // }
+
+    // // اطبع عدد السطور فقط بعد الانتهاء
+    // // System.out.println("number of lines products exported" + lineCount);
+
+    // int exitCode = process.waitFor();
+    // System.out.println("Exit code: " + exitCode);
+
+    // // إرسال رسالة للمستخدم
+    // response.setContentType("text/plain");
+    // response.getWriter().write("CSV exported to " + csvFile + " (Exit code: " +
+    // exitCode + ")");
+    // }
+
     @GetMapping("/exportproduct")
     public void exportProduct(HttpServletResponse response) throws IOException, InterruptedException {
-
-        // مسار psql حسب تنصيبك
         String psqlPath = "C:/Program Files/PostgreSQL/16/bin/psql.exe";
-
         String host = "localhost";
         String port = "5432";
         String db = "ladb";
         String user = "postgres";
         String password = "postgres";
 
-        // مسار CSV الوجهة
-        // String csvFile = "C:/Users/WesamM/Desktop/producttt_export.csv";
-        String csvFile = "C:/Users/wesam/Documents/product_export_from_java.csv";
+        // ملفات CSV لكل جدول
+        // String csvFile1 = "C:/Users/WesamM/Desktop/product.csv";
+        // String csvFile2 = "C:/Users/WesamM/Desktop/customer_goods.csv";
+        // String csvFile3 = "C:/Users/WesamM/Desktop/customers.csv";
 
-        // أمر \copy كما في pgAdmin
-        String copyCommand = "\\copy product TO '" + csvFile + "' WITH (FORMAT csv, HEADER false, ENCODING 'UTF8');";
+        String csvFile1 = "C:/Users/wesam/Documents/product_export_from_java.csv";
+        String csvFile2 = "C:/Users/wesam/Documents/customer_goods_from_java.csv";
+        String csvFile3 = "C:/Users/wesam/Documents/customers_from_java.csv";
 
-        List<String> command = Arrays.asList(
-                psqlPath,
-                "-h", host,
-                "-p", port,
-                "-U", user,
-                "-d", db,
-                "-c", copyCommand);
+        // قائمة الأوامر للجدول الأول
+        String copyCommand1 = "\\copy product TO '" + csvFile1 + "' WITH (FORMAT csv, HEADER false, ENCODING 'UTF8');";
+        List<String> command1 = Arrays.asList(psqlPath, "-h", host, "-p", port, "-U", user, "-d", db, "-c",
+                copyCommand1);
 
-        ProcessBuilder pb = new ProcessBuilder(command);
+        // قائمة الأوامر للجدول الثاني
+        String copyCommand2 = "\\copy customer_goods TO '" + csvFile2
+                + "' WITH (FORMAT csv, HEADER false, ENCODING 'UTF8');";
+        List<String> command2 = Arrays.asList(psqlPath, "-h", host, "-p", port, "-U", user, "-d", db, "-c",
+                copyCommand2);
 
-        // تمرير كلمة السر
-        Map<String, String> env = pb.environment();
-        env.put("PGPASSWORD", password);
+        // قائمة الأوامر للجدول الثاني
+        String copyCommand3 = "\\copy customers TO '" + csvFile3
+                + "' WITH (FORMAT csv, HEADER false, ENCODING 'UTF8');";
+        List<String> command3 = Arrays.asList(psqlPath, "-h", host, "-p", port, "-U", user, "-d", db, "-c",
+                copyCommand3);
 
-        pb.redirectErrorStream(true);
-        Process process = pb.start();
+        // تنفيذ الجدول الأول
+        ProcessBuilder pb1 = new ProcessBuilder(command1);
+        pb1.environment().put("PGPASSWORD", password);
+        pb1.redirectErrorStream(true);
+        Process process1 = pb1.start();
+        int exitCode1 = process1.waitFor();
 
-        // قراءة مخرجات العملية
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                System.out.println(line);
-            }
+        // تنفيذ الجدول الثاني
+        ProcessBuilder pb2 = new ProcessBuilder(command2);
+        pb2.environment().put("PGPASSWORD", password);
+        pb2.redirectErrorStream(true);
+        Process process2 = pb2.start();
+        int exitCode2 = process2.waitFor();
+
+        // تنفيذ الجدول الثاني
+        ProcessBuilder pb3 = new ProcessBuilder(command3);
+        pb3.environment().put("PGPASSWORD", password);
+        pb3.redirectErrorStream(true);
+        Process process3 = pb3.start();
+        int exitCode3 = process3.waitFor();
+
+        int lineCount1 = 0;
+        int lineCount2 = 0;
+        int lineCount3 = 0;
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(csvFile1))) {
+            lineCount1 = (int) reader.lines().count();
         }
-
-        int exitCode = process.waitFor();
-        System.out.println("Exit code: " + exitCode);
+        try (BufferedReader reader = new BufferedReader(new FileReader(csvFile2))) {
+            lineCount2 = (int) reader.lines().count();
+        }
+        try (BufferedReader reader = new BufferedReader(new FileReader(csvFile3))) {
+            lineCount3 = (int) reader.lines().count();
+        }
 
         // إرسال رسالة للمستخدم
         response.setContentType("text/plain");
-        response.getWriter().write("CSV exported to " + csvFile + " (Exit code: " + exitCode + ")");
+        response.getWriter().write("CSV exported:\n" +
+                "Product: " + lineCount1 + csvFile1 + " (Exit code: " + exitCode1 + ")\n" +
+                "customer_goods: " + lineCount2 + csvFile2 + " (Exit code: " + exitCode2 + ")\n" +
+                "customers: " + lineCount3 + csvFile3 + " (Exit code: " + exitCode3 + ")");
+    }
+
+    @PostMapping("/customergoods/add") // needed
+    @ResponseBody
+    public String addgoods(@RequestBody CustomerGoods customerGoods) {
+        System.out.println("Incoming customerId = " + customerGoods.getCustomerId());
+        customerGoodsService.addgoods(customerGoods);
+        return "success";
     }
 
 }

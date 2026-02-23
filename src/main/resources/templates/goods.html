@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>מלאי לקוחות</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            padding: 30px;
+        }
+
+        h2 {
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            padding: 8px 12px;
+            font-size: 16px;
+            width: 250px;
+        }
+
+        .search-box button {
+            padding: 8px 14px;
+            font-size: 16px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .search-box button:hover {
+            background-color: #34495e;
+        }
+
+        /* صندوق المجموع */
+        .total-box {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        thead {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            text-align: center;
+            font-size: 17px;
+            direction: ltr;
+            /* الجدول من اليسار لليمين */
+        }
+
+        th {
+            font-weight: bold;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #eee;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f7ff;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>רשימת מלאי לקוחות</h2>
+
+    <!-- 🔎 صندوق البحث -->
+    <!-- <div class="search-box">
+        <form method="get" th:action="@{/goods}">
+            <input type="text" name="name" th:value="${name}" placeholder="חפש לפי שם לקוח">
+            <button type="submit">חיפוש</button>
+        </form>
+    </div> -->
+<form method="get" th:action="@{/goods}" accept-charset="UTF-8" style="margin-bottom:20px;">
+    <input type="text" name="name" th:value="${name}" placeholder="חפש לפי שם לקוח"
+           style="padding:12px 16px; font-size:18px; width:300px; border-radius:6px; border:1px solid #ccc;">
+    <button type="submit"
+            style="padding:12px 20px; font-size:18px; background-color:#2c3e50; color:white; border:none; border-radius:6px; cursor:pointer;">
+        חיפוש
+    </button>
+</form>
+
+<!-- 🔢 صندوق المجموع -->
+<div class="total-box" style="margin-bottom:20px; font-size:20px; font-weight:bold;">
+    סכום כולל:
+    <input type="text" th:value="${totalSum}" readonly
+           style="width:150px; padding:8px; font-weight:bold; text-align:center; font-size:18px; border-radius:6px; border:1px solid #ccc;">
+</div>
+
+<!-- زر تصدير -->
+<button type="button" id="exportBtn"
+        style="padding:12px 20px; font-size:18px; background:#2c7be5; color:#fff; border:none; border-radius:6px; cursor:pointer;">
+    ⬇ ייצוא דוח לקוח
+</button>
+
+
+<script>
+    document.getElementById("exportBtn").addEventListener("click", function () {
+
+        // جيب القيمة من صندوق البحث
+        const customerName = document.querySelector("input[name='name']").value;
+        console.log("export report name:", customerName);
+
+alert("Sending: " + customerName);
+        // روح على API مع الاسم كـ parameter
+        window.location.href = "/exportcustomerreport?name=" + encodeURIComponent(customerName);
+    });
+</script>
+
+
+
+    <table>
+        <thead>
+            <tr>
+                <th>תאריך</th>
+                <th>הערות</th>
+                <th>סה״כ</th>
+                <th>מחיר</th>
+                <th>כמות</th>
+                <th>מקבל</th>
+                <th>מספר מוצר</th>
+                <th>מוצר</th>
+                <th>לקוח</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="g : ${goodsList}">
+                <td th:text="${#temporals.format(g.date, 'yyyy-MM-dd HH:mm')}"></td>
+                <td th:text="${g.note}"></td>
+                <td th:text="${g.total}"></td>
+                <td th:text="${g.salePrice}"></td>
+                <td th:text="${g.quantity}"></td>
+                <td th:text="${g.receiverName}"></td>
+                <td th:text="${g.productNumber}"></td>
+                <td th:text="${g.productName}"></td>
+                <td th:text="${g.customerId}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+</body>
+
+</html>
