@@ -204,7 +204,7 @@ public class CustomerGoodsController {
             cleanName = "customer_report";
         }
 
-        String fileName = cleanName + "_" + LocalDate.now() + ".xlsx";
+        String fileName = cleanName + "_" + LocalDateTime.now() + ".xlsx";
         String encodedFileName = URLEncoder.encode(fileName,
                 StandardCharsets.UTF_8).replaceAll("\\+", "%20");
 
