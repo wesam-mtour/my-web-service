@@ -45,6 +45,7 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -63,19 +64,49 @@ public class CustomerGoodsController {
         List<CustomerGoods> goodsList;
         if (name != null && !name.isEmpty()) {
             name = name.trim();
-
             goodsList = customerGoodsService.getcustomer(name);
+
+            double totalSum = goodsList.stream()
+                    .mapToDouble(CustomerGoods::getTotal)
+                    .sum();
+            model.addAttribute("totalSum", totalSum);
+
+            List<CustomerGoods> result = new ArrayList<>();
+
+            int counter = 0;
+
+            for (CustomerGoods item : goodsList) {
+                result.add(item);
+                counter++;
+
+                if (counter % 5 == 0) {
+
+                    double partTotal = result.stream()
+                            .mapToDouble(CustomerGoods::getTotal)
+                            .sum();
+                    result.add(new CustomerGoods("", "*  مجموع  *", "", "", 0, 0, 0,
+                            "*   " + String.valueOf(partTotal) + "   *", item.getDate()));
+                }
+            }
+            int size = goodsList.size();
+            if (size != 0) {
+                result.add(new CustomerGoods("", "*  مجموع  *", "", "", 0, 0, 0,
+                        "*   " + String.valueOf(totalSum) + "   *",
+                        goodsList.get(size - 1).getDate()));
+            }
+            goodsList = result;
             model.addAttribute("name", name);
 
         } else {
             goodsList = customerGoodsService.getAllGoods();
+            double totalSum = goodsList.stream()
+                    .mapToDouble(CustomerGoods::getTotal)
+                    .sum();
+            model.addAttribute("totalSum", totalSum);
+
         }
 
-        double totalSum = goodsList.stream()
-                .mapToDouble(CustomerGoods::getTotal)
-                .sum();
         model.addAttribute("goodsList", goodsList);
-        model.addAttribute("totalSum", totalSum);
 
         return "goods";
     }
