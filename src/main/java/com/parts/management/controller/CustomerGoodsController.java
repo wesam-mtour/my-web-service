@@ -59,12 +59,45 @@ public class CustomerGoodsController {
     @GetMapping("/goods")
     public String showGoodsPage(
             @RequestParam(required = false) String name,
+            @RequestParam(required = false) String fromDate,
+            @RequestParam(required = false) String toDate,
             Model model) {
 
-        List<CustomerGoods> goodsList;
         if (name != null && !name.isEmpty()) {
             name = name.trim();
-            goodsList = customerGoodsService.getcustomer(name);
+        } else {
+            name = "";
+        }
+        List<CustomerGoods> goodsList;
+        LocalDateTime from;
+        LocalDateTime to;
+
+        if (fromDate != null && !fromDate.isBlank()) {
+            from = LocalDate.parse(fromDate).atTime(0, 0, 0);
+
+        } else {
+            from = customerGoodsService.findMinDateByCustomer(name);
+            if (from == null) {
+                from = LocalDate.of(2000, 1, 1).atStartOfDay();
+            }
+
+        }
+        fromDate = from.toLocalDate().toString(); // <--- مهم
+
+        System.out.println("from date: " + from);
+
+        if (toDate != null && !toDate.isBlank()) {
+            to = LocalDate.parse(toDate).atTime(23, 59, 59);
+
+        } else {
+            to = LocalDateTime.now();
+
+        }
+        toDate = to.toLocalDate().toString(); // <--- مهم
+        System.out.println("to date: " + to);
+
+        if (name != null && !name.isEmpty()) {
+            goodsList = customerGoodsService.getCustomerGoods(name, from, to);
 
             double totalSum = goodsList.stream()
                     .mapToDouble(CustomerGoods::getTotal)
@@ -107,6 +140,9 @@ public class CustomerGoodsController {
         }
 
         model.addAttribute("goodsList", goodsList);
+
+        model.addAttribute("fromDate", fromDate); // <--- أرسل للقالب
+        model.addAttribute("toDate", toDate); // <--- أرسل للقالب
 
         return "goods";
     }
@@ -209,15 +245,44 @@ public class CustomerGoodsController {
     // }
 
     @GetMapping("/exportcustomerreport")
-    public void exportCustomerReport(HttpServletResponse response,
-            @RequestParam(required = false) String name)
+    public void exportCustomerReport(
+            HttpServletResponse response,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String fromDate,
+            @RequestParam(required = false) String toDate)
             throws IOException {
 
         String customerName = name != null ? name.trim() : "";
 
+        LocalDateTime from;
+        LocalDateTime to;
+
+        if (fromDate != null && !fromDate.isBlank()) {
+            from = LocalDate.parse(fromDate).atTime(0, 0, 0);
+            // fromDate = from.toLocalDate().toString(); // <--- مهم
+
+        } else {
+            from = customerGoodsService.findMinDateByCustomer(customerName);
+            if (from == null) {
+                from = LocalDate.of(2000, 1, 1).atStartOfDay();
+            }
+        }
+        System.out.println("from date export: " + from);
+        fromDate = from.toLocalDate().toString(); // <--- مهم
+
+        if (toDate != null && !toDate.isBlank()) {
+            to = LocalDate.parse(toDate).atTime(23, 59, 59);
+
+        } else {
+            to = LocalDateTime.now();
+
+        }
+        System.out.println("to date export: " + to);
+        toDate = to.toLocalDate().toString(); // <--- مهم
+
         List<CustomerGoods> goodsList;
         if (!customerName.isEmpty()) {
-            goodsList = customerGoodsService.getcustomer(customerName);
+            goodsList = customerGoodsService.getCustomerGoods(customerName, from, to);
         } else {
             goodsList = customerGoodsService.getAllGoods();
             customerName = "allcustomer_report";
@@ -267,11 +332,15 @@ public class CustomerGoodsController {
         // سطر اسم العميل
         Row customerRow = sheet.createRow(1);
         Cell customerCell = customerRow.createCell(0);
-        customerCell.setCellValue("السيد: " + cleanName);
+        customerCell.setCellValue("السيد:    " + cleanName);
         sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 6));
 
+        Row periodRow = sheet.createRow(2);
+        Cell periodCell = periodRow.createCell(0);
+        periodCell.setCellValue("الفترة:    " + fromDate + " - " + toDate);
+        sheet.addMergedRegion(new CellRangeAddress(2, 2, 0, 6));
         // سطر فاضي
-        sheet.createRow(2);
+        // sheet.createRow(2);
 
         // هيدر الجدول
         String[] headers = { "الصنف", "المستلم", "الكمية", "السعر", "المجموع",
@@ -376,180 +445,4 @@ public class CustomerGoodsController {
     private String safe(String value) {
         return value == null ? "" : value;
     }
-
-    // @GetMapping("/exportcustomerreport") --------------- بحال لوغو ومش شغال
-    // public void exportCustomerReport(HttpServletResponse response,
-    // @RequestParam(required = false) String name) throws IOException {
-
-    // // ------------------ اسم العميل ------------------
-    // String customerName = name != null ? name.trim() : "";
-
-    // // احصل على البيانات
-    // List<CustomerGoods> goodsList;
-    // if (!customerName.isEmpty()) {
-    // goodsList = customerGoodsService.getcustomer(customerName);
-    // } else {
-    // goodsList = customerGoodsService.getAllGoods();
-    // customerName = "allcustomer_report";
-    // }
-
-    // if (customerName.isBlank())
-    // customerName = "all_customer_report";
-
-    // String cleanName = customerName.replaceAll("[\\\\/:*?\"<>|]", "").trim();
-    // if (cleanName.isBlank())
-    // cleanName = "customer_report";
-
-    // // ------------------ اسم الملف مع ترميز UTF-8 ------------------
-    // String fileName = cleanName + "_" + LocalDate.now() + ".xlsx";
-    // String encodedFileName = URLEncoder.encode(fileName,
-    // StandardCharsets.UTF_8).replaceAll("\\+", "%20");
-
-    // response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-    // response.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" +
-    // encodedFileName);
-
-    // // ------------------ Workbook و Sheet ------------------
-    // Workbook workbook = new XSSFWorkbook();
-    // Sheet sheet = workbook.createSheet("Report");
-    // sheet.setRightToLeft(true); // جدول من اليمين لليسار
-
-    // // ------------------ إضافة صورة الشعار ------------------
-    // try (InputStream is = new
-    // FileInputStream("management\\src\\main\\resources\\static\\MYNEWLOGO.png")) {
-    // byte[] bytes = IOUtils.toByteArray(is);
-    // int pictureIdx = workbook.addPicture(bytes, Workbook.PICTURE_TYPE_PNG);
-    // CreationHelper helper = workbook.getCreationHelper();
-    // Drawing<?> drawing = sheet.createDrawingPatriarch();
-    // ClientAnchor anchor = helper.createClientAnchor();
-    // anchor.setCol1(0);
-    // anchor.setRow1(0);
-    // anchor.setCol2(6);
-    // anchor.setRow2(1);
-    // anchor.setAnchorType(AnchorType.MOVE_AND_RESIZE);
-    // Picture pict = drawing.createPicture(anchor, pictureIdx);
-    // pict.resize();
-    // }
-
-    // // ------------------ سطر الشركة ------------------
-    // CellStyle titleStyle = workbook.createCellStyle();
-    // Font titleFont = workbook.createFont();
-    // titleFont.setBold(true);
-    // titleFont.setFontHeightInPoints((short) 16);
-    // titleStyle.setFont(titleFont);
-    // titleStyle.setAlignment(HorizontalAlignment.CENTER);
-
-    // Row companyRow = sheet.createRow(2);
-    // Cell companyCell = companyRow.createCell(0);
-    // companyCell.setCellValue("محلات الراجح لقطع غيار الشاحنات");
-    // companyCell.setCellStyle(titleStyle);
-    // sheet.addMergedRegion(new CellRangeAddress(2, 2, 0, 6));
-
-    // // ------------------ سطر العميل ------------------
-    // Row customerRow = sheet.createRow(3);
-    // Cell customerCell = customerRow.createCell(0);
-    // customerCell.setCellValue("السيد: " + cleanName);
-    // customerCell.setCellStyle(titleStyle);
-    // sheet.addMergedRegion(new CellRangeAddress(3, 3, 0, 6));
-
-    // // ------------------ سطر فارغ ------------------
-    // sheet.createRow(4);
-
-    // // ------------------ هيدر الجدول ------------------
-    // String[] headers = { "الصنف", "المستلم", "الكمية", "السعر", "المجموع",
-    // "ملاحظات", "التاريخ" };
-    // Row headerRow = sheet.createRow(5);
-    // CellStyle headerStyle = workbook.createCellStyle();
-    // Font headerFont = workbook.createFont();
-    // headerFont.setBold(true);
-    // headerStyle.setFont(headerFont);
-    // headerStyle.setBorderTop(BorderStyle.THIN);
-    // headerStyle.setBorderBottom(BorderStyle.THIN);
-    // headerStyle.setBorderLeft(BorderStyle.THIN);
-    // headerStyle.setBorderRight(BorderStyle.THIN);
-    // headerStyle.setAlignment(HorizontalAlignment.CENTER);
-
-    // for (int i = 0; i < headers.length; i++) {
-    // Cell cell = headerRow.createCell(i);
-    // cell.setCellValue(headers[i]);
-    // cell.setCellStyle(headerStyle);
-    // }
-
-    // // ------------------ بيانات ------------------
-    // int rowNum = 6;
-    // double totalSum = 0;
-    // DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-
-    // CellStyle cellStyle = workbook.createCellStyle();
-    // cellStyle.setBorderTop(BorderStyle.THIN);
-    // cellStyle.setBorderBottom(BorderStyle.THIN);
-    // cellStyle.setBorderLeft(BorderStyle.THIN);
-    // cellStyle.setBorderRight(BorderStyle.THIN);
-
-    // for (CustomerGoods g : goodsList) {
-    // Row row = sheet.createRow(rowNum++);
-
-    // Cell c0 = row.createCell(0);
-    // c0.setCellValue(safe(g.getProductName()));
-    // c0.setCellStyle(cellStyle);
-
-    // Cell c1 = row.createCell(1);
-    // c1.setCellValue(safe(g.getReceiverName()));
-    // c1.setCellStyle(cellStyle);
-
-    // Cell c2 = row.createCell(2);
-    // c2.setCellValue(g.getQuantity());
-    // c2.setCellStyle(cellStyle);
-
-    // Cell c3 = row.createCell(3);
-    // c3.setCellValue(g.getSalePrice());
-    // c3.setCellStyle(cellStyle);
-
-    // Cell c4 = row.createCell(4);
-    // c4.setCellValue(g.getTotal());
-    // c4.setCellStyle(cellStyle);
-
-    // Cell c5 = row.createCell(5);
-    // c5.setCellValue(safe(g.getNote()));
-    // c5.setCellStyle(cellStyle);
-
-    // Cell c6 = row.createCell(6);
-    // c6.setCellValue(g.getDate() != null ? g.getDate().format(formatter) : "");
-    // c6.setCellStyle(cellStyle);
-
-    // totalSum += g.getTotal();
-    // }
-
-    // // ------------------ سطر الإجمالي ------------------
-    // Row totalRow = sheet.createRow(rowNum);
-    // CellStyle boldStyle = workbook.createCellStyle();
-    // Font boldFont = workbook.createFont();
-    // boldFont.setBold(true);
-    // boldStyle.setFont(boldFont);
-    // boldStyle.setBorderTop(BorderStyle.THIN);
-    // boldStyle.setBorderBottom(BorderStyle.THIN);
-    // boldStyle.setBorderLeft(BorderStyle.THIN);
-    // boldStyle.setBorderRight(BorderStyle.THIN);
-
-    // Cell totalLabelCell = totalRow.createCell(3);
-    // totalLabelCell.setCellValue("المجموع:");
-    // totalLabelCell.setCellStyle(boldStyle);
-
-    // Cell totalValueCell = totalRow.createCell(4);
-    // totalValueCell.setCellValue(totalSum);
-    // totalValueCell.setCellStyle(boldStyle);
-
-    // // ------------------ ضبط عرض الأعمدة ------------------
-    // for (int i = 0; i < headers.length; i++) {
-    // sheet.autoSizeColumn(i);
-    // }
-
-    // workbook.write(response.getOutputStream());
-    // workbook.close();
-    // }
-
-    // private String safe(String value) {
-    // return value == null ? "" : value;
-    // }
-
 }

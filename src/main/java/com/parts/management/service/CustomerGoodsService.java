@@ -51,10 +51,17 @@ public class CustomerGoodsService {
 
     }
 
-    public List<CustomerGoods> getcustomer(String name) {
+    public List<CustomerGoods> getCustomerGoods(String name, LocalDateTime from, LocalDateTime to) {
         List<CustomerGoods> goodsList = customerGoodsRepository
-                .findByCustomerIdOrderByDateAsc(name);
+                .findByCustomerIdAndDateBetweenOrderByDateAsc(name, from, to);
         return goodsList;
 
     }
+
+    public LocalDateTime findMinDateByCustomer(String name) {
+        LocalDateTime minDate = customerGoodsRepository.findMinDateByCustomer(name);
+        return minDate;
+
+    }
+
 }

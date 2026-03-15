@@ -9,8 +9,5 @@ import com.parts.management.model.Customer;
 
 @Repository
 public interface CustomerRepository extends JpaRepository<Customer, String> {
-    // Customer findById(int id);
-
     Customer findByName(String name);
-
 }

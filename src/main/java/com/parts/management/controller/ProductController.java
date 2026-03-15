@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.ui.Model;
@@ -166,8 +167,9 @@ public class ProductController {
     // exitCode + ")");
     // }
 
-    @GetMapping("/exportproduct")
-    public void exportProduct(HttpServletResponse response) throws IOException, InterruptedException {
+    // @GetMapping("/exportproduct")
+    @Scheduled(fixedRate = 600000) // كل 10 دقائق (600000 ms)
+    public void exportProduct() throws IOException, InterruptedException {
         String psqlPath = "C:/Program Files/PostgreSQL/16/bin/psql.exe";
         String host = "localhost";
         String port = "5432";
@@ -175,7 +177,6 @@ public class ProductController {
         String user = "postgres";
         String password = "postgres";
 
-        // ملفات CSV لكل جدول
         // String csvFile1 = "C:/Users/WesamM/Desktop/product.csv";
         // String csvFile2 = "C:/Users/WesamM/Desktop/customer_goods.csv";
         // String csvFile3 = "C:/Users/WesamM/Desktop/customers.csv";
@@ -235,13 +236,14 @@ public class ProductController {
         try (BufferedReader reader = new BufferedReader(new FileReader(csvFile3))) {
             lineCount3 = (int) reader.lines().count();
         }
-
+        System.out.println("tables exported------ " + lineCount1 + " ------ " + lineCount2 + " ------ " + lineCount3);
         // إرسال رسالة للمستخدم
-        response.setContentType("text/plain");
-        response.getWriter().write("CSV exported:\n" +
-                "Product: " + lineCount1 + csvFile1 + " (Exit code: " + exitCode1 + ")\n" +
-                "customer_goods: " + lineCount2 + csvFile2 + " (Exit code: " + exitCode2 + ")\n" +
-                "customers: " + lineCount3 + csvFile3 + " (Exit code: " + exitCode3 + ")");
+        // response.setContentType("text/plain");
+        // response.getWriter().write("CSV exported:\n" +
+        // "Product: " + lineCount1 + csvFile1 + " (Exit code: " + exitCode1 + ")\n" +
+        // "customer_goods: " + lineCount2 + csvFile2 + " (Exit code: " + exitCode2 +
+        // ")\n" +
+        // "customers: " + lineCount3 + csvFile3 + " (Exit code: " + exitCode3 + ")");
     }
 
     @PostMapping("/customergoods/add") // needed
