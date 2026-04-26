@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.parts.management.model.CustomerGoods;
@@ -19,6 +20,24 @@ public interface CustomerGoodsRepository extends JpaRepository<CustomerGoods, In
                         String customerId,
                         LocalDateTime fromDate,
                         LocalDateTime toDate);
+
+        @Query("""
+                            SELECT COALESCE(SUM(c.total), 0)
+                            FROM CustomerGoods c
+                            WHERE c.customerId = :name
+                              AND c.total < 0
+                              AND c.date BETWEEN :fromDate AND :toDate
+                        """)
+        int getNegativeTotal(String name, LocalDateTime fromDate,
+                        LocalDateTime toDate);
+
+        @Query("""
+                        SELECT COALESCE(SUM(c.total), 0)
+                        FROM CustomerGoods c
+                        WHERE c.customerId = :name
+                        AND c.date < :date
+                        """)
+        int getPreviousBalance(String name, LocalDateTime date);
 
         @Query("""
                         SELECT MIN(g.date)

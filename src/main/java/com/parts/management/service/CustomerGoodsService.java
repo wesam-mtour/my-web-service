@@ -64,4 +64,16 @@ public class CustomerGoodsService {
 
     }
 
+    public int getCustomerPreviousBalance(String name, LocalDateTime date) {
+        int prevTotal = customerGoodsRepository.getPreviousBalance(name, date);
+        return prevTotal;
+
+    }
+
+    public int getCustomerNegativeTotal(String name, LocalDateTime from, LocalDateTime to) {
+        int prevTotal = customerGoodsRepository.getNegativeTotal(name, from, to);
+        return prevTotal;
+
+    }
+
 }

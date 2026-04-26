@@ -6,51 +6,53 @@
     <title>רשימת מלאי לקוחות</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f9;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #eef2f7;
             padding: 30px;
         }
 
         h2 {
-            margin-bottom: 15px;
+            margin-bottom: 20px;
+            color: #2c3e50;
         }
 
+        /* البحث */
         .search-box {
             display: flex;
             gap: 15px;
             flex-wrap: wrap;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
 
-        .search-box input[type="text"],
-        .search-box input[type="date"] {
+        .search-box input {
             padding: 10px 14px;
-            font-size: 16px;
+            font-size: 15px;
             border-radius: 6px;
             border: 1px solid #ccc;
             background: #f9fbff;
-            transition: all 0.2s;
         }
 
-        .search-box input[type="text"]:focus,
-        .search-box input[type="date"]:focus {
+        .search-box input:focus {
             outline: none;
-            border-color: #2c7be5;
-            box-shadow: 0 0 0 3px rgba(44, 123, 229, 0.2);
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
         }
 
         .search-box button {
             padding: 10px 20px;
-            font-size: 16px;
-            background-color: #2c3e50;
-            color: white;
+            background: #4a90e2;
+            color: #fff;
             border: none;
             border-radius: 6px;
             cursor: pointer;
         }
 
         .search-box button:hover {
-            background-color: #34495e;
+            background: #357abd;
         }
 
         .date-container {
@@ -66,45 +68,66 @@
             font-weight: bold;
         }
 
+        /* صناديق المجاميع */
+        .totals-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
         .total-box {
-            margin-bottom: 20px;
-            font-size: 25px;
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            font-size: 15px;
             font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 180px;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        thead {
-            background-color: #2c3e50;
-            color: white;
-        }
-
-        th,
-        td {
-            padding: 12px 14px;
+        .total-box input {
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
             text-align: center;
-            font-size: 16px;
+            background: #f4f7fb;
+            border-radius: 6px;
+            padding: 8px;
         }
 
-        tbody tr:hover {
-            background-color: #f1f7ff;
+        .total-debt {
+            background: #f8d7da;
+            color: #e74c3c;
+            /* أزرق غامق للرقم */
         }
 
-        tbody tr:nth-child(even) {
-            background-color: #fafafa;
+        .total-purchases {
+            background: #d0e7ff;
+            color: #1a73e8;
+            /* أزرق غامق للرقم */
         }
 
+        .total-payments {
+            background: #d4edda;
+            color: #27ae60;
+            /* أخضر غامق للرقم */
+        }
+
+        .total-final {
+            background-color: #fcf6aa;
+            /* ذهبي / برتقالي */
+            color: #b36b00;
+        }
+
+        /* زر التصدير */
         #exportBtn {
             padding: 12px 20px;
-            font-size: 18px;
-            background: #2c7be5;
+            font-size: 16px;
+            background: #2c3e50;
             color: #fff;
             border: none;
             border-radius: 6px;
@@ -113,66 +136,143 @@
         }
 
         #exportBtn:hover {
-            background: #1a5fc1;
+            background: #1f2d3d;
+        }
+
+        /* الجدول */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            direction: ltr;
+            font-size: 18px;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        thead {
+            background: #4a90e2;
+            color: white;
+        }
+
+        th {
+            padding: 12px;
+            text-align: right;
+            direction: rtl;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px;
+            text-align: right;
+            direction: rtl;
+            border-bottom: 1px solid #eee;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background: #eef5ff;
+        }
+
+
+        /* الصف المحدد */
+        .selected-row {
+            background: #fff99f !important;
+            box-shadow: inset 4px 0 0 #2563eb;
+            font-weight: bold;
+        }
+
+        /* القيم الموجبة والسالبة */
+        .negative {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .positive {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        /* سطر المجموع */
+        .total-row {
+            background: #fff3cd !important;
+            font-weight: bold;
+        }
+
+        /* نص الأرقام LTR */
+        td:nth-child(3),
+        td:nth-child(4),
+        td:nth-child(5) {
+            direction: ltr;
+            text-align: left;
         }
     </style>
 </head>
 
 <body>
-
     <h2>רשימת מלאי לקוחות</h2>
 
-    <!-- Form البحث -->
+    <!-- form البحث -->
     <form method="get" th:action="@{/goods}" class="search-box">
         <input type="text" name="name" th:value="${name}" placeholder="חפש לפי שם לקוח">
-
         <div class="date-container">
             <div class="date-box">
                 <label>من تاريخ</label>
                 <input type="date" name="fromDate" th:value="${fromDate}">
-
             </div>
-
             <div class="date-box">
                 <label>إلى تاريخ</label>
                 <input type="date" name="toDate" th:value="${toDate}">
-
             </div>
         </div>
-
         <button type="submit">חיפוש</button>
     </form>
 
-    <!-- صندوق المجموع -->
-    <div class="total-box">
-        סכום כולל:
-        <input type="text" th:value="${totalSum}" readonly
-            style="width:150px; text-align:center; font-weight:bold; border-radius:6px;font-size:25px; border:1px solid #ccc;">
+    <!-- المجاميع -->
+    <div class="totals-container">
+        <div class="total-box total-debt">
+            ديون سابقة 💸
+            <input type="text" th:value="${previousBalance}" readonly>
+        </div>
+        <div class="total-box total-purchases">
+            مشتريات خلال الفترة 🛒
+            <input type="text" th:value="${totalSumONPeriod}" readonly>
+        </div>
+        <div class="total-box total-payments">
+            خلال الفترة خصم , دفعات 💰
+            <input type="text" th:value="${negativeTotal}" readonly>
+        </div>
+        <div class="total-box total-final">
+            المجموع الكلي للدفع 🏆
+            <input type="text" th:value="${totalSum}" readonly>
+        </div>
     </div>
 
-    <!-- زر تصدير -->
+    <!-- زر التصدير -->
     <button type="button" id="exportBtn">⬇ ייצוא דוח לקוח</button>
 
-<script>
-document.getElementById("exportBtn").addEventListener("click", function () {
-    // خذ القيم مباشرة من الـ inputs
-    const customerName = document.querySelector("input[name='name']").value;
-    const fromDate = document.querySelector("input[name='fromDate']").value;
-    const toDate = document.querySelector("input[name='toDate']").value;
+    <script>
+        document.getElementById("exportBtn").addEventListener("click", function () {
+            const customerName = document.querySelector("input[name='name']").value;
+            const fromDate = document.querySelector("input[name='fromDate']").value;
+            const toDate = document.querySelector("input[name='toDate']").value;
 
-    let url = "/exportcustomerreport?name=" + encodeURIComponent(customerName);
+            let url = "/exportcustomerreport?name=" + encodeURIComponent(customerName);
 
-    if (fromDate && fromDate !== "") {
-        url += "&fromDate=" + fromDate;
-    }
+            if (fromDate && fromDate !== "") {
+                url += "&fromDate=" + fromDate;
+            }
+            if (toDate && toDate !== "") {
+                url += "&toDate=" + toDate;
+            }
 
-    if (toDate && toDate !== "") {
-        url += "&toDate=" + toDate;
-    }
-
-    window.location.href = url;
-});
-</script>
+            window.location.href = url;
+        });
+    </script>
 
     <!-- جدول البيانات -->
     <table>
@@ -190,10 +290,13 @@ document.getElementById("exportBtn").addEventListener("click", function () {
             </tr>
         </thead>
         <tbody>
-            <tr th:each="g : ${goodsList}">
+            <tr th:each="g : ${goodsList}"
+                th:classappend="${g.productName != null and g.productName.contains('مجموع')} ? 'total-row'">
                 <td th:text="${#temporals.format(g.date, 'yyyy-MM-dd HH:mm')}"></td>
                 <td th:text="${g.note}"></td>
-                <td th:text="${g.total}"></td>
+                <td th:text="${g.total}"
+                    th:classappend="${g.total > 0} ? 'positive' : (${g.total < 0} ? 'negative' : '')">
+                </td>
                 <td th:text="${g.salePrice}"></td>
                 <td th:text="${g.quantity}"></td>
                 <td th:text="${g.receiverName}"></td>
@@ -203,7 +306,17 @@ document.getElementById("exportBtn").addEventListener("click", function () {
             </tr>
         </tbody>
     </table>
+    <script>
+        document.querySelectorAll("tbody tr").forEach(row => {
+            row.addEventListener("click", function () {
+                document.querySelectorAll("tbody tr").forEach(r => {
+                    r.classList.remove("selected-row");
+                });
 
+                this.classList.add("selected-row");
+            });
+        });
+    </script>
 </body>
 
 </html>
