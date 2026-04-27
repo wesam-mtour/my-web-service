@@ -168,7 +168,7 @@ public class ProductController {
     // }
 
     // @GetMapping("/exportproduct")
-    @Scheduled(fixedRate = 600000) // كل 10 دقائق (600000 ms)
+    // @Scheduled(fixedRate = 600000) // كل 10 دقائق (600000 ms)
     public void exportProduct() throws IOException, InterruptedException {
         String psqlPath = "C:/Program Files/PostgreSQL/16/bin/psql.exe";
         String host = "localhost";
