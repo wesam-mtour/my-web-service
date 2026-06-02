@@ -173,17 +173,18 @@ public class ProductController {
         String psqlPath = "C:/Program Files/PostgreSQL/16/bin/psql.exe";
         String host = "localhost";
         String port = "5432";
-        String db = "ladb";
+        String db = "postgres";
         String user = "postgres";
         String password = "postgres";
 
-        // String csvFile1 = "C:/Users/WesamM/Desktop/product.csv";
-        // String csvFile2 = "C:/Users/WesamM/Desktop/customer_goods.csv";
-        // String csvFile3 = "C:/Users/WesamM/Desktop/customers.csv";
+        String csvFile1 = "C:/Users/WesamM/Desktop/product.csv"; // my laptop
+        String csvFile2 = "C:/Users/WesamM/Desktop/customer_goods.csv";
+        String csvFile3 = "C:/Users/WesamM/Desktop/customers.csv";
 
-        String csvFile1 = "C:/Users/wesam/Documents/product_export_from_java.csv";
-        String csvFile2 = "C:/Users/wesam/Documents/customer_goods_from_java.csv";
-        String csvFile3 = "C:/Users/wesam/Documents/customers_from_java.csv";
+        // String csvFile1 = "C:/Users/wesam/Documents/product_export_from_java.csv"; //
+        // nidal laptop
+        // String csvFile2 = "C:/Users/wesam/Documents/customer_goods_from_java.csv";
+        // String csvFile3 = "C:/Users/wesam/Documents/customers_from_java.csv";
 
         // قائمة الأوامر للجدول الأول
         String copyCommand1 = "\\copy product TO '" + csvFile1 + "' WITH (FORMAT csv, HEADER false, ENCODING 'UTF8');";
