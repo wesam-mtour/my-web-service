@@ -169,11 +169,17 @@
     </script> -->
 
 
-
-    <button style="padding:8px 14px; background:#2c7be5; color:#fff; border:none; border-radius:4px; cursor:pointer;" 
-    onclick="window.location.href='/goods'">
-       לקוחות
+    <button style="padding:8px 14px; background:#fdf900; color:#fff; border:none; border-radius:4px; cursor:pointer;"
+        onclick="window.location.href='/purchase-cart'">
+        🛒 רשימת הזמנה
     </button>
+
+    <button style="padding:8px 14px; background:#2c7be5; color:#fff; border:none; border-radius:4px; cursor:pointer;"
+        onclick="window.location.href='/goods'">
+        לקוחות
+    </button>
+
+
 
 
 
@@ -210,27 +216,24 @@
                 <tr th:each="product : ${productPage.content}" class="product-item" th:data-id="${product.id}">
                     <td th:text="${product.productName}">שם המוצר</td>
                     <td th:text="${product.productNumber}">מספר מוצר</td>
-                    <!-- <td th:text="${product.quantity}">כַּמוּת</td> -->
                     <td>q=<span th:text="${product.quantity}"></span></td>
-
                     <td style="display:flex; gap:5px;">
-                        <button class="btn btn-info btn-sm view-details-btn">צפייה בפרטים</button>
-                        <button class="btn btn-success btn-sm add-btn">הוסף ללקוח</button>
+                        <button class="btn btn-info btn-sm view-details-btn">
+                            צפייה בפרטים
+                        </button>
+
+                        <button class="btn btn-success btn-sm add-btn">
+                            הוסף ללקוח
+                        </button>
+
+                        <button class="btn btn-warning btn-sm cart-btn">
+                            🛒 🛒
+                        </button>
                     </td>
                 </tr>
             </tbody>
         </table>
 
-        <!-- <div class="d-flex justify-content-center">
-            <div>
-                <span th:if="${productPage.hasPrevious()}">
-                    <a th:href="@{/products(page=${productPage.number - 1}, query=${query})}" class="btn btn-secondary btn-sm">Back</a>
-                </span>
-                <span th:if="${productPage.hasNext()}">
-                    <a th:href="@{/products(page=${productPage.number + 1}, query=${query})}" class="btn btn-secondary btn-sm">Next</a>
-                </span>
-            </div>
-        </div> -->
     </div>
 
     <div id="productModal" class="modal">
@@ -259,6 +262,11 @@
                     <div class="form-group">
                         <label for="modalProductQuantity">כַּמוּת</label>
                         <input type="number" class="form-control" id="modalProductQuantity" name="quantity">
+                    </div>
+                    <div class="form-group">
+                        <label for="modalProductInventoryQuantity">כמות במחסן</label>
+                        <input type="number" class="form-control" id="modalProductInventoryQuantity"
+                            name="inventoryQuantity">
                     </div>
                     <!-- <div class="form-group">
                         <label for="modalProductCategory">קָטֵגוֹרִיָה</label>
@@ -307,8 +315,10 @@
                     <input type="text" id="addsup"><br>
                     <label>כַּמוּת</label>
                     <input type="text" id="addquan"><br>
+                    <label>כמות במחסן</label>
+                    <input type="text" id="addinvquan"><br>
                     <!-- <label>קָטֵגוֹרִיָה</label>
-                <input type="text" id="addcat"><br> -->
+                    <input type="text" id="addcat"><br> -->
                     <label>מחיר קנייה</label>
                     <input type="text" id="addporprice"><br>
                     <label>מחיר מכירה</label>
@@ -424,6 +434,40 @@
 
                 }
 
+
+
+                // زر إضافة المنتج إلى قائمة الطلب
+                if (e.target.classList.contains("cart-btn")) {
+
+                    let row = e.target.closest("tr");
+
+                    let productId = row.getAttribute("data-id");
+
+                    fetch("/add-to-purchase-cart/" + productId, {
+                        method: "POST"
+                    })
+                        .then(response => {
+
+                            if (response.ok) {
+
+                                alert("تمت إضافة القطعة إلى قائمة الطلب 🛒");
+
+                            } else {
+
+                                alert("حدث خطأ أثناء إضافة القطعة ❌");
+
+                            }
+
+                        })
+                        .catch(error => {
+
+                            console.error("Cart error:", error);
+
+                            alert("خطأ في الاتصال بالسيرفر ❌");
+
+                        });
+                }
+
             });
 
             // Search functionality
@@ -447,11 +491,10 @@
                                     <td>${product.productName}</td>
                                     <td>${product.productNumber}</td>
                                     <td>q=${product.quantity}</td>
-
-<td style="display:flex; gap:5px;">
-<button class="btn btn-info btn-sm view-details-btn" data-id="${product.id}">צפייה בפרטים</button>
-<button class="btn btn-success btn-sm add-btn" data-id="${product.id}">הוסף ללקוח</button>
-</td>`
+                                    <td style="display:flex; gap:5px;">
+                                    <button class="btn btn-info btn-sm view-details-btn" data-id="${product.id}">צפייה בפרטים</button>
+                                    <button class="btn btn-success btn-sm add-btn" data-id="${product.id}">הוסף ללקוח</button>
+                                    <button class="btn btn-warning btn-sm cart-btn" data-id="${product.id}"> 🛒      🛒 </button> </td>`
                                 tbody.appendChild(row);
                             });
 
@@ -484,6 +527,7 @@
                                 // document.getElementById("modalProductBarcode").value = data.barcode;
                                 document.getElementById("modalProductSupplier").value = data.supplier;
                                 document.getElementById("modalProductQuantity").value = data.quantity;
+                                document.getElementById("modalProductInventoryQuantity").value = data.inventoryQuantity;
                                 // document.getElementById("modalProductCategory").value = data.category;
                                 document.getElementById("modalProductPurchasePrice").value = data.purchasePrice;
                                 document.getElementById("modalProductSalePrice").value = data.salePrice;
@@ -560,6 +604,7 @@
             // document.getElementById('addbar').value = '';
             document.getElementById('addsup').value = '';
             document.getElementById('addquan').value = '';
+            document.getElementById('addinvquan').value = '';
             // document.getElementById('addcat').value = '';
             document.getElementById('addporprice').value = '';
             document.getElementById('addsaleprice').value = '';
@@ -581,6 +626,7 @@
                 // barcode: document.getElementById('addbar').value,
                 supplier: document.getElementById('addsup').value,
                 quantity: parseInt(document.getElementById('addquan').value),
+                inventoryQuantity: parseInt(document.getElementById('addinvquan').value),
                 // category: document.getElementById('addcat').value,
                 purchasePrice: parseFloat(document.getElementById('addporprice').value),
                 salePrice: parseFloat(document.getElementById('addsaleprice').value),

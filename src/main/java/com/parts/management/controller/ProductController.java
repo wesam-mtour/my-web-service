@@ -15,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
 import org.springframework.data.domain.PageRequest;
@@ -31,11 +30,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.parts.management.service.CustomerGoodsService;
 import com.parts.management.service.ProductService;
-
-import jakarta.servlet.http.HttpServletResponse;
+import com.parts.management.service.PurchaseCartService;
 
 import com.parts.management.model.CustomerGoods;
 import com.parts.management.model.Product;
+import com.parts.management.model.PurchaseCart;
+
 import org.springframework.ui.Model;
 
 @Controller
@@ -44,9 +44,9 @@ public class ProductController {
     @Autowired
     private ProductService productService;
     @Autowired
-    private JdbcTemplate jdbcTemplate;
-    @Autowired
     private CustomerGoodsService customerGoodsService;
+    @Autowired
+    private PurchaseCartService purchaseCartService;
 
     // this is for search box needed
     @GetMapping("/api/products")
@@ -168,7 +168,7 @@ public class ProductController {
     // }
 
     // @GetMapping("/exportproduct")
-    @Scheduled(fixedRate = 600000) // كل 10 دقائق (600000 ms)
+    @Scheduled(fixedRate = 180000) // كل 10 دقائق (600000 ms)
     public void exportProduct() throws IOException, InterruptedException {
         String psqlPath = "C:/Program Files/PostgreSQL/16/bin/psql.exe";
         String host = "localhost";
@@ -177,14 +177,15 @@ public class ProductController {
         String user = "postgres";
         String password = "postgres";
 
-        String csvFile1 = "C:/Users/WesamM/Desktop/product.csv"; // my laptop
-        String csvFile2 = "C:/Users/WesamM/Desktop/customer_goods.csv";
-        String csvFile3 = "C:/Users/WesamM/Desktop/customers.csv";
+        // String csvFile1 = "C:/Users/WesamM/Desktop/product.csv"; // my laptop
+        // String csvFile2 = "C:/Users/WesamM/Desktop/customer_goods.csv";
+        // String csvFile3 = "C:/Users/WesamM/Desktop/customers.csv";
+        // String csvFile4 = "C:/Users/WesamM/Desktop/purchase_cart.csv";
 
-        // String csvFile1 = "C:/Users/wesam/Documents/product_export_from_java.csv"; //
-        // nidal laptop
-        // String csvFile2 = "C:/Users/wesam/Documents/customer_goods_from_java.csv";
-        // String csvFile3 = "C:/Users/wesam/Documents/customers_from_java.csv";
+        String csvFile1 = "C:/Users/wesam/Documents/product_export_from_java.csv"; // nidal laptop
+        String csvFile2 = "C:/Users/wesam/Documents/customer_goods_from_java.csv";
+        String csvFile3 = "C:/Users/wesam/Documents/customers_from_java.csv";
+        String csvFile4 = "C:/Users/wesam/Documents/purchase_cart.csv";
 
         // قائمة الأوامر للجدول الأول
         String copyCommand1 = "\\copy product TO '" + csvFile1 + "' WITH (FORMAT csv, HEADER false, ENCODING 'UTF8');";
@@ -202,6 +203,12 @@ public class ProductController {
                 + "' WITH (FORMAT csv, HEADER false, ENCODING 'UTF8');";
         List<String> command3 = Arrays.asList(psqlPath, "-h", host, "-p", port, "-U", user, "-d", db, "-c",
                 copyCommand3);
+
+        // قائمة الأوامر للجدول الثاني
+        String copyCommand4 = "\\copy purchase_cart TO '" + csvFile4
+                + "' WITH (FORMAT csv, HEADER false, ENCODING 'UTF8');";
+        List<String> command4 = Arrays.asList(psqlPath, "-h", host, "-p", port, "-U", user, "-d", db, "-c",
+                copyCommand4);
 
         // تنفيذ الجدول الأول
         ProcessBuilder pb1 = new ProcessBuilder(command1);
@@ -224,9 +231,17 @@ public class ProductController {
         Process process3 = pb3.start();
         int exitCode3 = process3.waitFor();
 
+        // تنفيذ الجدول الثاني
+        ProcessBuilder pb4 = new ProcessBuilder(command4);
+        pb4.environment().put("PGPASSWORD", password);
+        pb4.redirectErrorStream(true);
+        Process process4 = pb4.start();
+        int exitCode4 = process4.waitFor();
+
         int lineCount1 = 0;
         int lineCount2 = 0;
         int lineCount3 = 0;
+        int lineCount4 = 0;
 
         try (BufferedReader reader = new BufferedReader(new FileReader(csvFile1))) {
             lineCount1 = (int) reader.lines().count();
@@ -237,7 +252,11 @@ public class ProductController {
         try (BufferedReader reader = new BufferedReader(new FileReader(csvFile3))) {
             lineCount3 = (int) reader.lines().count();
         }
-        System.out.println("tables exported------ " + lineCount1 + " ------ " + lineCount2 + " ------ " + lineCount3);
+        try (BufferedReader reader = new BufferedReader(new FileReader(csvFile4))) {
+            lineCount4 = (int) reader.lines().count();
+        }
+        System.out.println("tables exported------ " + lineCount1 + " ------ " + lineCount2 + " ------ " + lineCount3
+                + " ------ " + lineCount4);
         // إرسال رسالة للمستخدم
         // response.setContentType("text/plain");
         // response.getWriter().write("CSV exported:\n" +
@@ -253,6 +272,23 @@ public class ProductController {
         System.out.println("Incoming customerId = " + customerGoods.getCustomerId());
         customerGoodsService.addgoods(customerGoods);
         return "success";
+    }
+
+    @PostMapping("/add-to-purchase-cart/{productId}")
+    public String addToPurchaseCart(@PathVariable int productId) {
+
+        if (!purchaseCartService.existsByProductId(productId)) {
+
+            Product product = productService.getProductById(productId);
+            System.out.println("add to chart: " + product.getProductName());
+
+            PurchaseCart cartItem = new PurchaseCart();
+            cartItem.setProduct(product);
+
+            purchaseCartService.save(cartItem);
+        }
+
+        return "redirect:/products";
     }
 
 }

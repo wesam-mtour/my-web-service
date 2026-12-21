@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>רשימת הזמנה</title>
+
+<style>
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: #f4f9fc;
+        font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+        color: #344054;
+        font-size: 18px;
+    }
+
+
+    /* =========================
+       CONTAINER
+       ========================= */
+
+    .container {
+        width: 94%;
+        max-width: 1500px;
+        margin: 30px auto;
+    }
+
+
+    /* =========================
+       BACK BUTTON
+       ========================= */
+
+    .top-buttons {
+        margin-bottom: 20px;
+    }
+
+    .back-btn {
+        display: inline-block;
+
+        padding: 9px 16px;
+
+        background: #3b82f6;
+        color: white;
+
+        border: none;
+        border-radius: 7px;
+
+        text-decoration: none;
+
+        font-size: 16px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: 0.2s;
+    }
+
+    .back-btn:hover {
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+    }
+
+
+    /* =========================
+       TITLE
+       ========================= */
+
+    h1 {
+        margin: 0 0 25px 0;
+
+        text-align: center;
+
+        font-size: 29px;
+        font-weight: 700;
+
+        color: #2563eb;
+    }
+
+
+    /* =========================
+       TABLE
+       ========================= */
+
+    .table-wrapper {
+        background: white;
+
+        border: 1px solid #dbeafe;
+
+        border-radius: 10px;
+
+        overflow: hidden;
+    }
+
+
+    table {
+        width: 100%;
+
+        border-collapse: collapse;
+
+        background: white;
+    }
+
+
+    /* =========================
+       HEADER
+       ========================= */
+
+    th {
+        padding: 14px 12px;
+
+        background: #e0f2fe;
+
+        color: #075985;
+
+        border-bottom: 2px solid #bae6fd;
+
+        font-size: 16px;
+        font-weight: 700;
+
+        text-align: center;
+
+        white-space: nowrap;
+    }
+
+
+    /* =========================
+       CELLS
+       ========================= */
+
+    td {
+        padding: 14px 12px;
+
+        text-align: center;
+
+        font-size: 16px;
+
+        color: #475467;
+
+        border-bottom: 1px solid #e6f0f5;
+
+        background: white;
+
+        transition: background 0.15s ease;
+    }
+
+
+    /* =========================
+       ROW HOVER
+       ========================= */
+
+    tbody tr:hover td {
+        background: #f0f9ff;
+    }
+
+
+    /* =========================
+       PRODUCT NAME
+       ========================= */
+
+    td:first-child {
+        color: #2563eb;
+
+        font-weight: 700;
+    }
+
+
+    /* =========================
+       PRODUCT NUMBER
+       ========================= */
+
+    td:nth-child(2) {
+        color: #64748b;
+
+        font-weight: 600;
+    }
+
+
+    /* =========================
+       SUPPLIER
+       ========================= */
+
+    td:nth-child(3) {
+        color: #0f766e;
+
+        font-weight: 600;
+    }
+
+
+    /* =========================
+       PURCHASE PRICE
+       ========================= */
+
+    td:nth-child(4) {
+        color: #15803d;
+
+        font-weight: 700;
+    }
+
+
+    /* =========================
+       QUANTITY
+       ========================= */
+
+    td:nth-child(5) {
+        color: #d97706;
+
+        font-weight: 700;
+    }
+
+
+    /* =========================
+       DESCRIPTION
+       ========================= */
+
+    td:nth-child(6) {
+        color: #667085;
+    }
+
+
+    /* =========================
+       DELETE BUTTON
+       ========================= */
+
+    .delete-btn {
+        width: 36px;
+        height: 36px;
+
+        padding: 0;
+
+        background: #fff1f2;
+
+        color: #e11d48;
+
+        border: 1px solid #fecdd3;
+
+        border-radius: 7px;
+
+        cursor: pointer;
+
+        font-size: 16px;
+
+        transition: 0.2s;
+    }
+
+
+    .delete-btn:hover {
+        background: #e11d48;
+
+        color: white;
+
+        border-color: #e11d48;
+    }
+
+
+    /* =========================
+       EMPTY CART
+       ========================= */
+
+    .empty-cart {
+        background: white;
+
+        border: 1px solid #dbeafe;
+
+        border-radius: 10px;
+
+        padding: 55px 20px;
+
+        text-align: center;
+
+        color: #64748b;
+
+        font-size: 22px;
+
+        font-weight: 600;
+    }
+
+
+    /* =========================
+       LAST ROW
+       ========================= */
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+
+    /* =========================
+       MOBILE
+       ========================= */
+
+    @media (max-width: 900px) {
+
+        .container {
+            width: 97%;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            min-width: 850px;
+        }
+
+        h1 {
+            font-size: 25px;
+        }
+
+    }
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-buttons">
+
+        <a href="/products" class="back-btn">
+            חזרה למוצרים
+        </a>
+
+    </div>
+
+
+    <h1>
+        🛒 רשימת הזמנה
+    </h1>
+
+
+    <div class="empty-cart"
+         th:if="${cartItems.isEmpty()}">
+
+        🛒 רשימת ההזמנה ריקה
+
+    </div>
+
+
+    <table th:if="${!cartItems.isEmpty()}">
+
+        <thead>
+
+        <tr>
+
+            <th>שם המוצר</th>
+
+            <th>מספר מוצר</th>
+
+            <th>סַפָּק</th>
+
+            <th>מחיר קנייה</th>
+
+            <th>מלאי</th>
+
+            <th>תיאור</th>
+
+            <th>מחיקה</th>
+
+        </tr>
+
+        </thead>
+
+
+        <tbody>
+
+        <tr th:each="item : ${cartItems}">
+
+            <td th:text="${item.product.productName}">
+                Product Name
+            </td>
+
+            <td th:text="${item.product.productNumber}">
+                Product Number
+            </td>
+
+            <td th:text="${item.product.supplier}">
+                Product Supplier
+            </td>
+
+            <td th:text="${item.product.purchasePrice}">
+                0
+            </td>
+
+            <td th:text="${item.product.quantity}">
+                0
+            </td>
+
+            <td th:text="${item.product.description}">
+                -
+            </td>
+
+            <td>
+
+                <form th:action="@{/purchase-cart/delete/{id}(id=${item.id})}"
+                      method="post"
+                      onsubmit="return confirm('האם אתה בטוח שברצונך למחוק את המוצר מהרשימה?');">
+
+                    <button type="submit"
+                            class="delete-btn">
+
+                        🗑️
+
+                    </button>
+
+                </form>
+
+            </td>
+
+        </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</body>
+
+</html>

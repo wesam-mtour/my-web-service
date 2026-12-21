@@ -216,6 +216,18 @@
 <body>
     <h2>רשימת מלאי לקוחות</h2>
 
+<a href="/products"
+   style="display:inline-block;
+          padding:8px 14px;
+          background:#2c7be5;
+          color:#fff;
+          border:none;
+          border-radius:4px;
+          cursor:pointer;
+          text-decoration:none;">
+    חזרה למוצרים
+</a>
+
     <!-- form البحث -->
     <form method="get" th:action="@{/goods}" class="search-box">
         <input type="text" name="name" th:value="${name}" placeholder="חפש לפי שם לקוח">

@@ -46,6 +46,9 @@ public class Product {
     @Column(unique = true)
     private String productNumber;
 
+    @NotNull
+    private int inventoryQuantity = 0;
+
     // Getter and Setter for id
     public int getId() {
         return id;
@@ -65,7 +68,7 @@ public class Product {
     }
 
     // Getter and Setter for purchasePrice
-    public double getPurchasePrice() {
+    public int getPurchasePrice() {
         return purchasePrice;
     }
 
@@ -136,4 +139,12 @@ public class Product {
         this.productNumber = productNumber;
     }
 
+    public void setInventoryQuantity(int inventoryQuantity) {
+        this.inventoryQuantity = inventoryQuantity;
+    }
+
+    // Getter and Setter for invquantity
+    public int getInventoryQuantity() {
+        return this.inventoryQuantity;
+    }
 }
